@@ -53,6 +53,11 @@ export interface Profile {
    * profile applies nowhere until a tab is added.
    */
   tabIds: number[] | null;
+  /**
+   * When this profile turns off (epoch ms), or `null` for no time limit. Once
+   * the time passes the profile applies nowhere until the limit is changed.
+   */
+  activeUntil: number | null;
 }
 
 export interface AppState {

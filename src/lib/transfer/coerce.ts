@@ -24,6 +24,11 @@ export function asStrings(value: unknown): string[] {
   return Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : [];
 }
 
+/** A positive epoch-milliseconds timestamp, or `null`. */
+export function asTimestamp(value: unknown): number | null {
+  return typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : null;
+}
+
 const HEX_COLOR = /^#[0-9a-f]{6}$/i;
 
 export function asHexColor(value: unknown, fallback: string): string {

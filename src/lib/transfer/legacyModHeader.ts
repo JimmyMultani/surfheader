@@ -13,6 +13,7 @@ import {
   asRecords,
   asString,
   asStrings,
+  asTimestamp,
   isRecord,
   type JsonRecord,
 } from './coerce';
@@ -33,7 +34,6 @@ const UNSUPPORTED_LISTS: Record<string, string> = {
   urlReplacements: 'URL redirect',
   tabGroupFilters: 'tab group filter',
   windowFilters: 'window filter',
-  timeFilters: 'time filter',
 };
 
 /** Whether parsed JSON looks like a legacy ModHeader export (one profile or a list). */
@@ -88,7 +88,17 @@ function convertProfile(raw: JsonRecord, index: number, warnings: string[]): Pro
     ],
     resourceTypes: convertResourceTypes(asRecords(raw.resourceFilters), note),
     tabIds: convertTabFilters(asRecords(raw.tabFilters), note),
+    activeUntil: convertTimeFilters(asRecords(raw.timeFilters)),
   });
+}
+
+/** Legacy auto-off timers; with several, the profile turns off at the earliest. */
+function convertTimeFilters(filters: JsonRecord[]): number | null {
+  const times = filters
+    .filter((f) => asBoolean(f.enabled, true))
+    .map((f) => asTimestamp(f.expirationTimeMs))
+    .filter((t): t is number => t !== null);
+  return times.length > 0 ? Math.min(...times) : null;
 }
 
 /** Legacy tab ids are from another session, so a tab-limited profile imports with no tabs. */

@@ -258,6 +258,19 @@ describe('popup', () => {
     );
   });
 
+  it('persists a time limit', async () => {
+    const user = await renderApp();
+    await user.click(screen.getByRole('tab', { name: /Filters/ }));
+    const before = Date.now();
+    await user.click(screen.getByRole('switch', { name: 'Turn off after a set time' }));
+
+    await waitFor(async () =>
+      expect((await appState.getValue()).profiles[0]!.activeUntil).toBeGreaterThanOrEqual(
+        before + 60 * 60_000,
+      ),
+    );
+  });
+
   it('switches the page theme from settings', async () => {
     const user = await renderApp();
     await user.click(screen.getByRole('button', { name: 'Settings' }));

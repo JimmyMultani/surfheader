@@ -11,7 +11,7 @@ export default defineConfig({
   manifest: ({ browser }) => ({
     name: 'SurfHeader',
     description: 'Modify HTTP request and response headers for local development.',
-    permissions: ['declarativeNetRequest', 'storage', 'contextMenus'],
+    permissions: ['declarativeNetRequest', 'storage', 'contextMenus', 'alarms'],
     host_permissions: ['<all_urls>'],
     action: {
       default_title: 'SurfHeader',

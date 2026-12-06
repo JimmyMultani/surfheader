@@ -12,6 +12,7 @@ import {
   asRecords,
   asString,
   asStrings,
+  asTimestamp,
   isRecord,
   type JsonRecord,
 } from './coerce';
@@ -90,5 +91,6 @@ function sanitizeProfile(raw: JsonRecord, index: number): Profile {
     resourceTypes: [...new Set(asStrings(raw.resourceTypes).filter(isResourceType))],
     // Tab ids only mean something in the session that exported them.
     tabIds: Array.isArray(raw.tabIds) ? [] : null,
+    activeUntil: asTimestamp(raw.activeUntil),
   });
 }

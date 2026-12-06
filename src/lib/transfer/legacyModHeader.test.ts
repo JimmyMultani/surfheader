@@ -181,4 +181,18 @@ describe('convertLegacyModHeader edge cases', () => {
     expect(disabled.profiles[0]!.tabIds).toBeNull();
     expect(disabled.warnings).toEqual([]);
   });
+
+  it('imports the earliest enabled auto-off timer', () => {
+    const { profiles, warnings } = convertLegacyModHeader({
+      title: 'P',
+      timeFilters: [
+        { enabled: true, expirationTimeMs: 2_000 },
+        { enabled: true, expirationTimeMs: 1_500 },
+        { enabled: false, expirationTimeMs: 1_000 },
+      ],
+    });
+    expect(profiles[0]!.activeUntil).toBe(1_500);
+    expect(warnings).toEqual([]);
+    expect(convertLegacyModHeader({ title: 'Q' }).profiles[0]!.activeUntil).toBeNull();
+  });
 });

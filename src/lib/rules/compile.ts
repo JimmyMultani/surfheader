@@ -18,20 +18,36 @@ function profileResourceTypes(profile: Profile): ResourceType[] {
     : ALL_RESOURCE_TYPES;
 }
 
-/** A profile limited to tabs applies nowhere once all of its tabs are gone. */
-function appliesInSomeTab(profile: Profile): boolean {
-  return profile.tabIds === null || profile.tabIds.length > 0;
+/**
+ * Whether a profile can apply at all: a tab-limited profile needs a tab left,
+ * and a timed profile must not have expired.
+ */
+function canApply(profile: Profile, now: number): boolean {
+  const hasTabs = profile.tabIds === null || profile.tabIds.length > 0;
+  return hasTabs && !isExpired(profile, now);
+}
+
+export function isExpired(profile: Profile, now: number = Date.now()): boolean {
+  return profile.activeUntil !== null && profile.activeUntil <= now;
+}
+
+/** The next time a profile's time limit runs out, so rules can be refreshed then. */
+export function getNextExpiry(state: AppState, now: number = Date.now()): number | null {
+  const upcoming = state.profiles
+    .map((p) => p.activeUntil)
+    .filter((t): t is number => t !== null && t > now);
+  return upcoming.length > 0 ? Math.min(...upcoming) : null;
 }
 
 /**
  * Profiles that currently apply, lowest precedence first. The selected profile
  * comes last so it takes precedence over always-on profiles.
  */
-export function getActiveProfiles(state: AppState): Profile[] {
+export function getActiveProfiles(state: AppState, now: number = Date.now()): Profile[] {
   if (state.paused) return [];
   const alwaysOn = state.profiles.filter((p) => p.alwaysOn && p.id !== state.selectedProfileId);
   const selected = state.profiles.find((p) => p.id === state.selectedProfileId);
-  return (selected ? [...alwaysOn, selected] : alwaysOn).filter(appliesInSomeTab);
+  return (selected ? [...alwaysOn, selected] : alwaysOn).filter((p) => canApply(p, now));
 }
 
 /**
@@ -49,11 +65,11 @@ export function getActiveProfiles(state: AppState): Profile[] {
  *   every rule below a matching `allow`, so an excluded URL skips this profile
  *   and all lower-priority ones.
  */
-export function compileRules(state: AppState): DnrRule[] {
+export function compileRules(state: AppState, now: number = Date.now()): DnrRule[] {
   const rules: DnrRule[] = [];
   const push = (rule: Omit<DnrRule, 'id'>) => rules.push({ id: rules.length + 1, ...rule });
 
-  getActiveProfiles(state).forEach((profile, index) => {
+  getActiveProfiles(state, now).forEach((profile, index) => {
     const requestHeaders = compileHeaders(profile.requestHeaders, 'request');
     const responseHeaders = compileHeaders(profile.responseHeaders, 'response');
     if (requestHeaders.length === 0 && responseHeaders.length === 0) return;
