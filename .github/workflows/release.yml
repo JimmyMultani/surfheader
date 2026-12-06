@@ -2,7 +2,7 @@ name: Release
 
 # release-please keeps a release PR open from Conventional Commits on `main`. Merging it tags the
 # version and creates a GitHub release; the publish job then signs the Firefox build through AMO's
-# unlisted channel, attaches it with the Chrome zip, and publishes the self-hosted update site.
+# unlisted channel and attaches it to the release with the Chrome zip and Firefox's updates.json.
 #
 # If publishing fails partway (e.g. AMO takes longer than the approval wait), run this workflow
 # manually with the release tag. It builds that tag, resumes signing without re-uploading, and
@@ -53,11 +53,6 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write # attach builds to the release
-      pages: write # publish the update site
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.pages.outputs.page_url }}
     env:
       TAG: ${{ inputs.tag || needs.release-please.outputs.tag }}
     steps:
@@ -87,22 +82,15 @@ jobs:
 
       - run: pnpm wxt zip -b chrome --mv3
 
+      # Firefox polls the manifest's gecko.update_url, which points at the latest release's
+      # updates.json. The update link pins this release's .xpi, which update_hash verifies.
       - name: Attach builds to the release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           version="${TAG#v}"
-          cp .output/signed/*.xpi "surfheader-$version.xpi"
-          gh release upload "$TAG" "surfheader-$version.xpi" .output/surfheader-*-chrome.zip --clobber
-
-      # Firefox polls updates.json at the manifest's gecko.update_url. Each deploy replaces the
-      # site, so it only ever holds the latest signed build.
-      - name: Build the update site
-        run: node .release-tools/scripts/updates-json.mjs .output/firefox-mv3/manifest.json .output/signed/*.xpi site
-
-      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
-        with:
-          path: site
-
-      - id: pages
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+          xpi="surfheader-$version.xpi"
+          cp .output/signed/*.xpi "$xpi"
+          node .release-tools/scripts/updates-json.mjs .output/firefox-mv3/manifest.json "$xpi" \
+            "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/$xpi" updates.json
+          gh release upload "$TAG" "$xpi" .output/surfheader-*-chrome.zip updates.json --clobber
