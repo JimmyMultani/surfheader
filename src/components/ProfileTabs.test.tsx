@@ -329,4 +329,31 @@ describe('ProfileTabs: filters', () => {
     expect(screen.getByRole('alert').textContent).toBe("Couldn't list tabs: No access");
     expect(screen.getByText('Tab 5')).toBeTruthy();
   });
+
+  it('sets a time limit, switches presets, and turns it off', async () => {
+    const user = setup();
+    await openFilters(user);
+    const limit = screen.getByRole('region', { name: 'Time limit' });
+    expect(within(limit).getByText(/Stays on until you turn it off/)).toBeTruthy();
+
+    await user.click(within(limit).getByRole('switch', { name: 'Turn off after a set time' }));
+    expect(within(limit).getByText(/\(in 1 h\)/)).toBeTruthy();
+
+    await user.click(within(limit).getByRole('button', { name: '15 min' }));
+    expect(within(limit).getByText(/\(in 15 min\)/)).toBeTruthy();
+    expect(screen.getByRole('tab', { name: /Filters/ }).textContent).toContain('1');
+
+    await user.click(within(limit).getByRole('switch', { name: 'Turn off after a set time' }));
+    expect(within(limit).getByText(/Stays on until you turn it off/)).toBeTruthy();
+  });
+
+  it('warns once the time limit has passed and can be renewed', async () => {
+    const user = setup([], { activeUntil: Date.now() - 60_000 });
+    await openFilters(user);
+    const limit = screen.getByRole('region', { name: 'Time limit' });
+    expect(within(limit).getByText(/doesn't apply anywhere/)).toBeTruthy();
+
+    await user.click(within(limit).getByRole('button', { name: '4 hours' }));
+    expect(within(limit).getByText(/\(in 4 h\)/)).toBeTruthy();
+  });
 });

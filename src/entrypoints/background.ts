@@ -7,10 +7,11 @@ import { hasHostAccess, watchPermissions } from '@/lib/permissions/hostAccess';
 import { appState, updateAppState } from '@/lib/profiles/storage';
 import { pruneTabIds } from '@/lib/profiles/tabFilter';
 import type { AppState } from '@/lib/profiles/types';
-import { compileRules } from '@/lib/rules/compile';
+import { compileRules, getNextExpiry } from '@/lib/rules/compile';
 
 const PAUSE_MENU_ID = 'toggle-pause';
 const TOGGLE_PAUSE_COMMAND = 'toggle-pause';
+const EXPIRY_ALARM = 'profile-expiry';
 
 // The browser typings model rule fields as enums; our compiler emits the
 // equivalent string values, so this cast only bridges the type declarations.
@@ -33,8 +34,16 @@ async function syncPauseMenu(paused: boolean): Promise<void> {
   }
 }
 
+/** Wakes the background when the next profile time limit runs out, so its rules come off. */
+async function scheduleExpiryAlarm(state: AppState): Promise<void> {
+  const when = getNextExpiry(state);
+  if (when === null) await browser.alarms.clear(EXPIRY_ALARM);
+  else await browser.alarms.create(EXPIRY_ALARM, { when });
+}
+
 async function sync(state: AppState): Promise<void> {
   try {
+    await scheduleExpiryAlarm(state);
     // Rules are applied either way, so they take effect the moment site access is granted.
     await replaceSessionRules(sessionRules, compileRules(state));
     await applyBadge(getBadge(state, await hasHostAccess(browserPermissions)));
@@ -90,6 +99,10 @@ export default defineBackground(() => {
     if (command !== TOGGLE_PAUSE_COMMAND) return;
     const { paused } = await appState.getValue();
     await setPaused(!paused);
+  });
+
+  browser.alarms.onAlarm.addListener((alarm) => {
+    if (alarm.name === EXPIRY_ALARM) void appState.getValue().then(scheduleSync);
   });
 
   browser.tabs.onRemoved.addListener((closedId) => void pruneTabs((id) => id !== closedId));

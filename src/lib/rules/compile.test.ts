@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { createHeaderRule, createProfile, createUrlFilter } from '../profiles/factories';
 import type { AppState, Profile } from '../profiles/types';
-import { ALL_RESOURCE_TYPES, compileRules, getActiveProfiles } from './compile';
+import {
+  ALL_RESOURCE_TYPES,
+  compileRules,
+  getActiveProfiles,
+  getNextExpiry,
+  isExpired,
+} from './compile';
 
 function profileWith(index: number, overrides: Partial<Profile> = {}): Profile {
   return createProfile(index, {
@@ -250,5 +256,28 @@ describe('compileRules with tab filters', () => {
     const state = stateWith([a, b], { selectedProfileId: b.id });
     expect(getActiveProfiles(state).map((p) => p.id)).toEqual([b.id]);
     expect(compileRules(state)).toHaveLength(1);
+  });
+});
+
+describe('time limits', () => {
+  const NOW = 1_000_000;
+
+  it('applies a profile until its time limit, then drops it', () => {
+    const profile = profileWith(0, { activeUntil: NOW + 1 });
+    expect(compileRules(stateWith([profile]), NOW)).toHaveLength(1);
+    expect(compileRules(stateWith([profile]), NOW + 1)).toEqual([]);
+    expect(isExpired(profile, NOW + 1)).toBe(true);
+    expect(isExpired(profileWith(0), NOW)).toBe(false);
+  });
+
+  it('finds the next upcoming expiry across profiles', () => {
+    const state = stateWith([
+      profileWith(0, { activeUntil: NOW - 5 }),
+      profileWith(1, { activeUntil: NOW + 300 }),
+      profileWith(2, { activeUntil: NOW + 100 }),
+      profileWith(3),
+    ]);
+    expect(getNextExpiry(state, NOW)).toBe(NOW + 100);
+    expect(getNextExpiry(stateWith([profileWith(0)]), NOW)).toBeNull();
   });
 });

@@ -8,7 +8,7 @@ import type { AppState } from './types';
  */
 export const appState = storage.defineItem<AppState>('local:appState', {
   init: createDefaultState,
-  version: 3,
+  version: 4,
   migrations: {
     // v2: profiles can be limited to resource types (empty = all).
     2: (state: AppState) => ({
@@ -19,6 +19,11 @@ export const appState = storage.defineItem<AppState>('local:appState', {
     3: (state: AppState) => ({
       ...state,
       profiles: state.profiles.map((profile) => ({ ...profile, tabIds: null })),
+    }),
+    // v4: profiles can turn off after a set time (null = no limit).
+    4: (state: AppState) => ({
+      ...state,
+      profiles: state.profiles.map((profile) => ({ ...profile, activeUntil: null })),
     }),
   },
 });

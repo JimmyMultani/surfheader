@@ -6,6 +6,7 @@ import { getActivePatterns } from '@/lib/rules/urlFilters';
 import HeaderEditor from './HeaderEditor';
 import ResourceTypeFilter from './ResourceTypeFilter';
 import TabFilter from './TabFilter';
+import TimeLimit from './TimeLimit';
 import UrlFilterEditor from './UrlFilterEditor';
 
 export interface ProfileTabsProps {
@@ -27,7 +28,8 @@ function activeCount(profile: Profile, key: ProfileListKey): number {
       getActivePatterns(profile.urlFilters, 'include').length +
       getActivePatterns(profile.urlFilters, 'exclude').length +
       (profile.resourceTypes.length > 0 ? 1 : 0) +
-      (profile.tabIds !== null ? 1 : 0)
+      (profile.tabIds !== null ? 1 : 0) +
+      (profile.activeUntil !== null ? 1 : 0)
     );
   }
   return profile[key].filter((r) => r.enabled && r.name.trim() !== '').length;
@@ -93,6 +95,10 @@ export default function ProfileTabs({ profile, openTabs, onEditList, onChange }:
               value={profile.tabIds}
               openTabs={openTabs}
               onChange={(tabIds) => onChange({ tabIds })}
+            />
+            <TimeLimit
+              value={profile.activeUntil}
+              onChange={(activeUntil) => onChange({ activeUntil })}
             />
           </div>
         ) : (

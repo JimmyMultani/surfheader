@@ -17,8 +17,8 @@ const ACCESS_COLOR = '#d97706';
  * rule, since a profile with several include filters compiles to several rules
  * carrying the same headers.
  */
-export function countActiveChanges(state: AppState): number {
-  return getActiveProfiles(state).reduce(
+export function countActiveChanges(state: AppState, now: number = Date.now()): number {
+  return getActiveProfiles(state, now).reduce(
     (total, profile) =>
       total +
       compileHeaders(profile.requestHeaders, 'request').length +

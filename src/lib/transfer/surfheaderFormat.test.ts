@@ -69,6 +69,16 @@ describe('parseSurfHeaderExport', () => {
     expect(result.profiles.map((p) => p.tabIds)).toEqual([[], null, null]);
   });
 
+  it('keeps a valid time limit and drops malformed ones', () => {
+    const result = parseSurfHeaderExport({
+      format: 'surfheader',
+      version: 1,
+      profiles: [{ activeUntil: 1_800_000_000_000 }, { activeUntil: 'soon' }, { activeUntil: -1 }],
+    });
+    if ('error' in result) throw new Error(result.error);
+    expect(result.profiles.map((p) => p.activeUntil)).toEqual([1_800_000_000_000, null, null]);
+  });
+
   it('rejects newer or missing versions', () => {
     expect(
       parseSurfHeaderExport({ format: 'surfheader', version: 2, profiles: [] }),

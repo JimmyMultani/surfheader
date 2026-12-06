@@ -22,7 +22,7 @@ describe('appState', () => {
     expect((await appState.getValue()).paused).toBe(true);
   });
 
-  it('migrates v1 profiles to every resource type and every tab', async () => {
+  it('migrates v1 profiles to every resource type, every tab, and no time limit', async () => {
     const v1 = { profiles: [{ id: 'p1', name: 'Old' }], selectedProfileId: 'p1', paused: false };
     await fakeBrowser.storage.local.set({ appState: v1, appState$: { v: 1 } });
 
@@ -34,6 +34,7 @@ describe('appState', () => {
       name: 'Old',
       resourceTypes: [],
       tabIds: null,
+      activeUntil: null,
     });
   });
 

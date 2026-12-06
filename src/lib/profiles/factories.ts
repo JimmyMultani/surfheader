@@ -57,6 +57,7 @@ export function createProfile(existingCount: number, overrides: Partial<Profile>
     urlFilters: [],
     resourceTypes: [],
     tabIds: null,
+    activeUntil: null,
     ...overrides,
   };
 }
