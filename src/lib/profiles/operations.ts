@@ -4,7 +4,7 @@ import type { AppState, Profile } from './types';
 export type ProfilePatch = Partial<Omit<Profile, 'id'>>;
 
 export type HeaderListKey = 'requestHeaders' | 'responseHeaders';
-export type ProfileListKey = HeaderListKey | 'urlFilters';
+export type ProfileListKey = HeaderListKey | 'urlFilters' | 'redirects';
 
 /**
  * Applies `edit` to one of a profile's lists, reading the list from `state`

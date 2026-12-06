@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { createHeaderRule, createProfile, createUrlFilter } from '../profiles/factories';
+import {
+  createHeaderRule,
+  createProfile,
+  createRedirectRule,
+  createUrlFilter,
+} from '../profiles/factories';
 import type { AppState, Profile } from '../profiles/types';
 import {
   ALL_RESOURCE_TYPES,
@@ -279,5 +284,45 @@ describe('time limits', () => {
     ]);
     expect(getNextExpiry(state, NOW)).toBe(NOW + 100);
     expect(getNextExpiry(stateWith([profileWith(0)]), NOW)).toBeNull();
+  });
+});
+
+describe('compileRules with redirects', () => {
+  const redirect = createRedirectRule({ from: 'https://a.test', to: 'http://localhost' });
+
+  it('compiles redirects in the profile band, scoped by its filters but not includes', () => {
+    const profile = profileWith(0, {
+      requestHeaders: [],
+      redirects: [redirect],
+      resourceTypes: ['xmlhttprequest'],
+      tabIds: [3],
+      urlFilters: [
+        createUrlFilter('include', { pattern: 'only.test' }),
+        createUrlFilter('exclude', { pattern: '/health$' }),
+      ],
+    });
+    expect(compileRules(stateWith([profile]))).toEqual([
+      {
+        id: 1,
+        priority: 1,
+        action: { type: 'redirect', redirect: { regexSubstitution: 'http://localhost\\1' } },
+        condition: {
+          resourceTypes: ['xmlhttprequest'],
+          tabIds: [3],
+          regexFilter: '^https://a\\.test(.*)$',
+        },
+      },
+      {
+        id: 2,
+        priority: 2,
+        action: { type: 'allow' },
+        condition: { resourceTypes: ['xmlhttprequest'], tabIds: [3], regexFilter: '/health$' },
+      },
+    ]);
+  });
+
+  it('compiles headers and redirects side by side', () => {
+    const rules = compileRules(stateWith([profileWith(0, { redirects: [redirect] })]));
+    expect(rules.map((r) => r.action.type)).toEqual(['modifyHeaders', 'redirect']);
   });
 });

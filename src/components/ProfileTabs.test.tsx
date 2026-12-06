@@ -356,4 +356,29 @@ describe('ProfileTabs: filters', () => {
     await user.click(within(limit).getByRole('button', { name: '4 hours' }));
     expect(within(limit).getByText(/\(in 4 h\)/)).toBeTruthy();
   });
+
+  it('adds a redirect, flags problems, and switches to regex mode', async () => {
+    const user = setup();
+    await user.click(screen.getByRole('tab', { name: /Redirects/ }));
+    expect(screen.getByText('No redirects in this profile yet.')).toBeTruthy();
+
+    await user.click(screen.getByRole('button', { name: '+ Add redirect' }));
+    expect(document.activeElement).toBe(screen.getByLabelText('Redirect from'));
+    await user.type(screen.getByLabelText('Redirect from'), 'http://localhost');
+    await user.type(screen.getByLabelText('Redirect to'), 'http://localhost:3000');
+    expect(screen.getByText('This would redirect in a loop')).toBeTruthy();
+    expect(screen.getByLabelText('Redirect to').getAttribute('aria-invalid')).toBe('true');
+    expect(screen.getByRole('tab', { name: /Redirects/ }).textContent).not.toMatch(/\d/);
+
+    await user.clear(screen.getByLabelText('Redirect from'));
+    await user.type(screen.getByLabelText('Redirect from'), 'https://api.example.com');
+    expect(screen.queryByText('This would redirect in a loop')).toBeNull();
+    expect(screen.getByRole('tab', { name: /Redirects/ }).textContent).toContain('1');
+
+    await user.click(screen.getByRole('button', { name: 'Regex' }));
+    expect(screen.getByRole('button', { name: 'Regex' }).getAttribute('aria-pressed')).toBe('true');
+
+    await user.click(screen.getByRole('button', { name: 'Remove redirect' }));
+    expect(screen.getByText('No redirects in this profile yet.')).toBeTruthy();
+  });
 });

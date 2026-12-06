@@ -2,6 +2,7 @@ import {
   PROFILE_COLORS,
   createHeaderRule,
   createProfile,
+  createRedirectRule,
   createUrlFilter,
 } from '../profiles/factories';
 import { isResourceType } from '../profiles/resourceTypes';
@@ -88,6 +89,14 @@ function sanitizeProfile(raw: JsonRecord, index: number): Profile {
           pattern: asString(f.pattern),
         }),
       ),
+    redirects: asRecords(raw.redirects).map((r) =>
+      createRedirectRule({
+        enabled: asBoolean(r.enabled, true),
+        from: asString(r.from),
+        to: asString(r.to),
+        regex: asBoolean(r.regex, false),
+      }),
+    ),
     resourceTypes: [...new Set(asStrings(raw.resourceTypes).filter(isResourceType))],
     // Tab ids only mean something in the session that exported them.
     tabIds: Array.isArray(raw.tabIds) ? [] : null,

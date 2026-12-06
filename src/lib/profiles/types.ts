@@ -33,6 +33,19 @@ export interface UrlFilter {
   pattern: string;
 }
 
+/**
+ * Sends matching requests to another URL. By default `from` is a URL prefix and
+ * the rest of the URL is kept; with `regex`, `from` is an RE2 regex and `to`
+ * can use `$1`-style capture groups.
+ */
+export interface RedirectRule {
+  id: string;
+  enabled: boolean;
+  from: string;
+  to: string;
+  regex: boolean;
+}
+
 export interface Profile {
   id: string;
   name: string;
@@ -45,6 +58,7 @@ export interface Profile {
   requestHeaders: HeaderRule[];
   responseHeaders: HeaderRule[];
   urlFilters: UrlFilter[];
+  redirects: RedirectRule[];
   /** Request types this profile applies to. Empty means every type. */
   resourceTypes: ResourceType[];
   /**

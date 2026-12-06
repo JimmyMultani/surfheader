@@ -1,4 +1,11 @@
-import type { AppState, HeaderRule, Profile, UrlFilter, UrlFilterType } from './types';
+import type {
+  AppState,
+  HeaderRule,
+  Profile,
+  RedirectRule,
+  UrlFilter,
+  UrlFilterType,
+} from './types';
 
 /** Accent colors assigned to new profiles in rotation. */
 export const PROFILE_COLORS = [
@@ -40,6 +47,10 @@ export function createUrlFilter(
   };
 }
 
+export function createRedirectRule(overrides: Partial<RedirectRule> = {}): RedirectRule {
+  return { id: createId(), enabled: true, from: '', to: '', regex: false, ...overrides };
+}
+
 /**
  * Creates a profile numbered after the existing ones, e.g. the third profile
  * is named "Profile 3" with short title "3" and the third accent color.
@@ -55,6 +66,7 @@ export function createProfile(existingCount: number, overrides: Partial<Profile>
     requestHeaders: [createHeaderRule()],
     responseHeaders: [],
     urlFilters: [],
+    redirects: [],
     resourceTypes: [],
     tabIds: null,
     activeUntil: null,
