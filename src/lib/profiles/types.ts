@@ -1,3 +1,5 @@
+import type { ResourceType } from './resourceTypes';
+
 /** A single header modification within a profile. */
 export interface HeaderRule {
   id: string;
@@ -43,6 +45,8 @@ export interface Profile {
   requestHeaders: HeaderRule[];
   responseHeaders: HeaderRule[];
   urlFilters: UrlFilter[];
+  /** Request types this profile applies to. Empty means every type. */
+  resourceTypes: ResourceType[];
 }
 
 export interface AppState {

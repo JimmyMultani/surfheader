@@ -194,3 +194,34 @@ describe('compileRules with URL filters', () => {
     expect(compileRules(stateWith([empty]))).toEqual([]);
   });
 });
+
+describe('compileRules with resource types', () => {
+  it('limits every rule, including excludes, to the chosen types', () => {
+    const profile = profileWith(0, {
+      resourceTypes: ['script', 'xmlhttprequest'],
+      urlFilters: [
+        createUrlFilter('include', { pattern: 'a.test' }),
+        createUrlFilter('exclude', { pattern: '/health$' }),
+      ],
+    });
+    const rules = compileRules(stateWith([profile]));
+
+    expect(rules).toHaveLength(2);
+    for (const rule of rules) {
+      expect(rule.condition.resourceTypes).toEqual(['xmlhttprequest', 'script']);
+    }
+  });
+
+  it('applies to every type when none are chosen', () => {
+    const [rule] = compileRules(stateWith([profileWith(0, { resourceTypes: [] })]));
+    expect(rule!.condition.resourceTypes).toEqual(ALL_RESOURCE_TYPES);
+    expect(ALL_RESOURCE_TYPES).toContain('main_frame');
+  });
+
+  it('keeps each profile to its own types', () => {
+    const a = profileWith(0, { alwaysOn: true, resourceTypes: ['image'] });
+    const b = profileWith(1);
+    const rules = compileRules(stateWith([a, b], { selectedProfileId: b.id }));
+    expect(rules.map((r) => r.condition.resourceTypes)).toEqual([['image'], ALL_RESOURCE_TYPES]);
+  });
+});

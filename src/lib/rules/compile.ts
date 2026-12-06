@@ -1,4 +1,5 @@
 import type { AppState, Profile } from '../profiles/types';
+import { RESOURCE_TYPES } from '../profiles/resourceTypes';
 import { compileHeaders } from './headers';
 import type { DnrRule, ResourceType } from './types';
 import { getActivePatterns } from './urlFilters';
@@ -7,21 +8,15 @@ import { getActivePatterns } from './urlFilters';
  * Every resource type both browsers support. Listing them explicitly matters:
  * a condition without resource types skips top-level page loads (`main_frame`).
  */
-export const ALL_RESOURCE_TYPES: ResourceType[] = [
-  'main_frame',
-  'sub_frame',
-  'stylesheet',
-  'script',
-  'image',
-  'font',
-  'object',
-  'xmlhttprequest',
-  'ping',
-  'csp_report',
-  'media',
-  'websocket',
-  'other',
-];
+export const ALL_RESOURCE_TYPES: ResourceType[] = RESOURCE_TYPES.map((t) => t.value);
+
+/** The profile's chosen resource types, or every type when none are chosen. */
+function profileResourceTypes(profile: Profile): ResourceType[] {
+  const chosen = profile.resourceTypes;
+  return chosen.length > 0
+    ? ALL_RESOURCE_TYPES.filter((t) => chosen.includes(t))
+    : ALL_RESOURCE_TYPES;
+}
 
 /**
  * Profiles that currently apply, lowest precedence first. The selected profile
@@ -40,6 +35,8 @@ export function getActiveProfiles(state: AppState): Profile[] {
  * Each active profile with applicable headers gets a priority band of two
  * levels, higher for higher-precedence profiles (so the selected profile wins
  * header conflicts):
+ *
+ * Every rule is limited to the profile's resource types (all types by default).
  *
  * - `modifyHeaders` rules at the lower level: one matching every URL, or one
  *   per include pattern.
@@ -63,15 +60,16 @@ export function compileRules(state: AppState): DnrRule[] {
       ...(responseHeaders.length > 0 && { responseHeaders }),
     };
 
+    const resourceTypes = profileResourceTypes(profile);
     const includes = getActivePatterns(profile.urlFilters, 'include');
     if (includes.length === 0) {
-      push({ priority: modifyPriority, action, condition: { resourceTypes: ALL_RESOURCE_TYPES } });
+      push({ priority: modifyPriority, action, condition: { resourceTypes } });
     }
     for (const urlFilter of includes) {
       push({
         priority: modifyPriority,
         action,
-        condition: { resourceTypes: ALL_RESOURCE_TYPES, urlFilter },
+        condition: { resourceTypes, urlFilter },
       });
     }
 
@@ -79,7 +77,7 @@ export function compileRules(state: AppState): DnrRule[] {
       push({
         priority: modifyPriority + 1,
         action: { type: 'allow' },
-        condition: { resourceTypes: ALL_RESOURCE_TYPES, regexFilter },
+        condition: { resourceTypes, regexFilter },
       });
     }
   });

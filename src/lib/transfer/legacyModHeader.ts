@@ -4,9 +4,18 @@ import {
   createProfile,
   createUrlFilter,
 } from '../profiles/factories';
+import { isResourceType, type ResourceType } from '../profiles/resourceTypes';
 import type { HeaderRule, Profile, UrlFilter } from '../profiles/types';
 import { isSupportedRegex } from '../rules/urlFilters';
-import { asBoolean, asHexColor, asRecords, asString, isRecord, type JsonRecord } from './coerce';
+import {
+  asBoolean,
+  asHexColor,
+  asRecords,
+  asString,
+  asStrings,
+  isRecord,
+  type JsonRecord,
+} from './coerce';
 import { regexToWildcard } from './regexToWildcard';
 import type { ImportResult } from './types';
 
@@ -22,7 +31,6 @@ const UNSUPPORTED_LISTS: Record<string, string> = {
   setCookieHeaders: 'Set-Cookie modification',
   cspHeaders: 'CSP modification',
   urlReplacements: 'URL redirect',
-  resourceFilters: 'resource type filter',
   tabFilters: 'tab filter',
   tabGroupFilters: 'tab group filter',
   windowFilters: 'window filter',
@@ -79,7 +87,31 @@ function convertProfile(raw: JsonRecord, index: number, warnings: string[]): Pro
       ...convertIncludes(asRecords(raw.urlFilters), note),
       ...convertExcludes(asRecords(raw.excludeUrlFilters), note),
     ],
+    resourceTypes: convertResourceTypes(asRecords(raw.resourceFilters), note),
   });
+}
+
+/**
+ * Legacy resource filters each list types; a request matches if any enabled
+ * filter lists its type, so the enabled filters combine into one set.
+ */
+function convertResourceTypes(
+  filters: JsonRecord[],
+  note: (message: string) => void,
+): ResourceType[] {
+  const types = new Set<ResourceType>();
+  const unknown = new Set<string>();
+  for (const filter of filters) {
+    if (!asBoolean(filter.enabled, true)) continue;
+    for (const type of asStrings(filter.resourceType)) {
+      if (isResourceType(type)) types.add(type);
+      else unknown.add(type);
+    }
+  }
+  if (unknown.size > 0) {
+    note(`skipped unsupported resource types: ${[...unknown].join(', ')}`);
+  }
+  return [...types];
 }
 
 function isAppendMode(value: unknown): boolean {

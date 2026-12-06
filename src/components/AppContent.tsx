@@ -113,6 +113,7 @@ export default function AppContent({ permissions, sidebarActions }: AppContentPr
               onEditList={(key, edit) =>
                 update((s) => updateProfileList(s, selected.id, key, edit))
               }
+              onChange={(patch) => update((s) => updateProfile(s, selected.id, patch))}
             />
           </>
         ) : (

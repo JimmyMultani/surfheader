@@ -19,6 +19,11 @@ export function asRecords(value: unknown): JsonRecord[] {
   return Array.isArray(value) ? value.filter(isRecord) : [];
 }
 
+/** The array's string entries; non-arrays and non-string entries are dropped. */
+export function asStrings(value: unknown): string[] {
+  return Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : [];
+}
+
 const HEX_COLOR = /^#[0-9a-f]{6}$/i;
 
 export function asHexColor(value: unknown, fallback: string): string {

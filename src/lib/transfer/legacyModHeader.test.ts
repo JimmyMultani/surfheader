@@ -152,4 +152,17 @@ describe('convertLegacyModHeader edge cases', () => {
     expect(profiles[0]!.name).toBe('Imported profile 1');
     expect(profiles[0]!.requestHeaders).toMatchObject([{ name: '', value: '', enabled: true }]);
   });
+
+  it('combines enabled resource filters and notes unsupported types', () => {
+    const { profiles, warnings } = convertLegacyModHeader({
+      title: 'P',
+      resourceFilters: [
+        { enabled: true, resourceType: ['main_frame', 'xmlhttprequest'] },
+        { enabled: true, resourceType: ['xmlhttprequest', 'webtransport'] },
+        { enabled: false, resourceType: ['image'] },
+      ],
+    });
+    expect(profiles[0]!.resourceTypes).toEqual(['main_frame', 'xmlhttprequest']);
+    expect(warnings).toEqual(['"P": skipped unsupported resource types: webtransport']);
+  });
 });

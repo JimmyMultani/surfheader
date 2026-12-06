@@ -1,33 +1,36 @@
 import { useState } from 'react';
-import type { ProfileListKey } from '@/lib/profiles/operations';
+import type { ProfileListKey, ProfilePatch } from '@/lib/profiles/operations';
 import type { Profile } from '@/lib/profiles/types';
 import { getActivePatterns } from '@/lib/rules/urlFilters';
 import HeaderEditor from './HeaderEditor';
+import ResourceTypeFilter from './ResourceTypeFilter';
 import UrlFilterEditor from './UrlFilterEditor';
 
 export interface ProfileTabsProps {
   profile: Profile;
   onEditList: <K extends ProfileListKey>(key: K, edit: (rows: Profile[K]) => Profile[K]) => void;
+  onChange: (patch: ProfilePatch) => void;
 }
 
 const TABS: { key: ProfileListKey; label: string }[] = [
   { key: 'requestHeaders', label: 'Request headers' },
   { key: 'responseHeaders', label: 'Response headers' },
-  { key: 'urlFilters', label: 'URL filters' },
+  { key: 'urlFilters', label: 'Filters' },
 ];
 
 function activeCount(profile: Profile, key: ProfileListKey): number {
   if (key === 'urlFilters') {
     return (
       getActivePatterns(profile.urlFilters, 'include').length +
-      getActivePatterns(profile.urlFilters, 'exclude').length
+      getActivePatterns(profile.urlFilters, 'exclude').length +
+      (profile.resourceTypes.length > 0 ? 1 : 0)
     );
   }
   return profile[key].filter((r) => r.enabled && r.name.trim() !== '').length;
 }
 
-/** Tabbed editor for a profile's request headers, response headers, and URL filters. */
-export default function ProfileTabs({ profile, onEditList }: ProfileTabsProps) {
+/** Tabbed editor for a profile's request headers, response headers, and filters. */
+export default function ProfileTabs({ profile, onEditList, onChange }: ProfileTabsProps) {
   const [activeKey, setActiveKey] = useState<ProfileListKey>('requestHeaders');
 
   return (
@@ -73,10 +76,16 @@ export default function ProfileTabs({ profile, onEditList }: ProfileTabsProps) {
         className="min-h-0 flex-1 overflow-y-auto px-3 py-2"
       >
         {activeKey === 'urlFilters' ? (
-          <UrlFilterEditor
-            filters={profile.urlFilters}
-            onEdit={(edit) => onEditList('urlFilters', edit)}
-          />
+          <div className="space-y-5">
+            <UrlFilterEditor
+              filters={profile.urlFilters}
+              onEdit={(edit) => onEditList('urlFilters', edit)}
+            />
+            <ResourceTypeFilter
+              value={profile.resourceTypes}
+              onChange={(resourceTypes) => onChange({ resourceTypes })}
+            />
+          </div>
         ) : (
           <HeaderEditor
             key={activeKey}

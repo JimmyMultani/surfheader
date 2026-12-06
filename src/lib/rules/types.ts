@@ -4,6 +4,10 @@
  * enums) so the compiler stays a pure, browser-free module.
  */
 
+import type { ResourceType } from '../profiles/resourceTypes';
+
+export type { ResourceType };
+
 export type HeaderOperation = 'set' | 'append' | 'remove';
 
 export interface ModifyHeaderInfo {
@@ -11,22 +15,6 @@ export interface ModifyHeaderInfo {
   operation: HeaderOperation;
   value?: string;
 }
-
-/** Resource types supported by both Chrome and Firefox. */
-export type ResourceType =
-  | 'main_frame'
-  | 'sub_frame'
-  | 'stylesheet'
-  | 'script'
-  | 'image'
-  | 'font'
-  | 'object'
-  | 'xmlhttprequest'
-  | 'ping'
-  | 'csp_report'
-  | 'media'
-  | 'websocket'
-  | 'other';
 
 export interface DnrRule {
   id: number;

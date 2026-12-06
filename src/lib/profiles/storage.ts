@@ -8,7 +8,14 @@ import type { AppState } from './types';
  */
 export const appState = storage.defineItem<AppState>('local:appState', {
   init: createDefaultState,
-  version: 1,
+  version: 2,
+  migrations: {
+    // v2: profiles can be limited to resource types (empty = all).
+    2: (state: AppState) => ({
+      ...state,
+      profiles: state.profiles.map((profile) => ({ ...profile, resourceTypes: [] })),
+    }),
+  },
 });
 
 /** Applies `update` to the current state and persists the result. */
