@@ -3,8 +3,10 @@ import type { OpenTabsState } from '@/hooks/useOpenTabs';
 import type { ProfileListKey, ProfilePatch } from '@/lib/profiles/operations';
 import type { Profile } from '@/lib/profiles/types';
 import { getActivePatterns } from '@/lib/rules/urlFilters';
+import { RESPONSE_HEADER_PRESETS, applyPreset, isPresetApplied } from '@/lib/rules/presets';
 import { getActiveRedirects } from '@/lib/rules/redirects';
 import HeaderEditor from './HeaderEditor';
+import HeaderPresetMenu from './HeaderPresetMenu';
 import RedirectEditor from './RedirectEditor';
 import ResourceTypeFilter from './ResourceTypeFilter';
 import TabFilter from './TabFilter';
@@ -116,6 +118,17 @@ export default function ProfileTabs({ profile, openTabs, onEditList, onChange }:
             rules={profile[activeKey]}
             direction={activeKey === 'requestHeaders' ? 'request' : 'response'}
             onEdit={(edit) => onEditList(activeKey, edit)}
+            actions={
+              activeKey === 'responseHeaders' && (
+                <HeaderPresetMenu
+                  presets={RESPONSE_HEADER_PRESETS}
+                  isApplied={(preset) => isPresetApplied(profile.responseHeaders, preset)}
+                  onApply={(preset) =>
+                    onEditList('responseHeaders', (rules) => applyPreset(rules, preset))
+                  }
+                />
+              )
+            }
           />
         )}
       </div>
