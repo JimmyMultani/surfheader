@@ -4,8 +4,17 @@ import {
   createProfile,
   createUrlFilter,
 } from '../profiles/factories';
+import { isResourceType } from '../profiles/resourceTypes';
 import type { Profile } from '../profiles/types';
-import { asBoolean, asHexColor, asRecords, asString, isRecord, type JsonRecord } from './coerce';
+import {
+  asBoolean,
+  asHexColor,
+  asRecords,
+  asString,
+  asStrings,
+  isRecord,
+  type JsonRecord,
+} from './coerce';
 import type { ImportResult } from './types';
 
 export const EXPORT_FORMAT = 'surfheader';
@@ -77,5 +86,6 @@ function sanitizeProfile(raw: JsonRecord, index: number): Profile {
           pattern: asString(f.pattern),
         }),
       ),
+    resourceTypes: [...new Set(asStrings(raw.resourceTypes).filter(isResourceType))],
   });
 }

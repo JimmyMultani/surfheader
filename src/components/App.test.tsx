@@ -230,6 +230,16 @@ describe('popup', () => {
     expect(screen.queryByRole('button', { name: 'Open in tab' })).toBeNull();
   });
 
+  it('persists request type filters to the selected profile', async () => {
+    const user = await renderApp();
+    await user.click(screen.getByRole('tab', { name: /Filters/ }));
+    await user.click(screen.getByRole('button', { name: 'Fetch/XHR' }));
+
+    await waitFor(async () =>
+      expect((await appState.getValue()).profiles[0]!.resourceTypes).toEqual(['xmlhttprequest']),
+    );
+  });
+
   it('switches the page theme from settings', async () => {
     const user = await renderApp();
     await user.click(screen.getByRole('button', { name: 'Settings' }));

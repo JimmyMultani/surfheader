@@ -45,6 +45,17 @@ describe('parseSurfHeaderExport', () => {
     expect(result.warnings).toEqual([]);
   });
 
+  it('keeps known resource types and drops unknown or duplicate ones', () => {
+    const result = parseSurfHeaderExport({
+      format: 'surfheader',
+      version: 1,
+      profiles: [{ resourceTypes: ['script', 'bogus', 'script', 7, 'main_frame'] }, {}],
+    });
+    if ('error' in result) throw new Error(result.error);
+
+    expect(result.profiles.map((p) => p.resourceTypes)).toEqual([['script', 'main_frame'], []]);
+  });
+
   it('rejects newer or missing versions', () => {
     expect(
       parseSurfHeaderExport({ format: 'surfheader', version: 2, profiles: [] }),

@@ -13,6 +13,7 @@ function Harness({ initial }: { initial: Profile }) {
     <ProfileTabs
       profile={profile}
       onEditList={(key, edit) => setProfile((p) => ({ ...p, [key]: edit(p[key]) }))}
+      onChange={(patch) => setProfile((p) => ({ ...p, ...patch }))}
     />
   );
 }
@@ -168,11 +169,11 @@ describe('ProfileTabs: headers', () => {
   });
 });
 
-describe('ProfileTabs: URL filters', () => {
+describe('ProfileTabs: filters', () => {
   afterEach(cleanup);
 
   const openFilters = async (user: ReturnType<typeof userEvent.setup>) =>
-    user.click(screen.getByRole('tab', { name: /URL filters/ }));
+    user.click(screen.getByRole('tab', { name: /Filters/ }));
 
   it('adds include and exclude filters and focuses them', async () => {
     const user = setup();
@@ -191,7 +192,7 @@ describe('ProfileTabs: URL filters', () => {
       '*://localhost:3000/*',
     );
     expect(screen.getByLabelText('Exclude regex')).toHaveProperty('value', '/health$');
-    expect(screen.getByRole('tab', { name: /URL filters/ }).textContent).toContain('2');
+    expect(screen.getByRole('tab', { name: /Filters/ }).textContent).toContain('2');
   });
 
   it('keeps includes and excludes in their own sections', async () => {
@@ -222,7 +223,7 @@ describe('ProfileTabs: URL filters', () => {
     expect(screen.getByLabelText('Exclude regex').getAttribute('aria-invalid')).toBe('true');
     expect(screen.getByText(/Invalid pattern/)).toBeTruthy();
     expect(screen.getByText(/Unsupported regex/)).toBeTruthy();
-    expect(screen.getByRole('tab', { name: /URL filters/ }).textContent).not.toMatch(/\d/);
+    expect(screen.getByRole('tab', { name: /Filters/ }).textContent).not.toMatch(/\d/);
   });
 
   it('disables and removes filters', async () => {
@@ -230,9 +231,32 @@ describe('ProfileTabs: URL filters', () => {
     await openFilters(user);
 
     await user.click(screen.getByRole('switch', { name: 'Enable include filter a.test' }));
-    expect(screen.getByRole('tab', { name: /URL filters/ }).textContent).not.toContain('1');
+    expect(screen.getByRole('tab', { name: /Filters/ }).textContent).not.toContain('1');
 
     await user.click(screen.getByRole('button', { name: 'Remove filter' }));
     expect(screen.queryByLabelText('Include pattern')).toBeNull();
+  });
+
+  it('limits the profile to chosen request types and clears them', async () => {
+    const user = setup();
+    await openFilters(user);
+    const types = screen.getByRole('region', { name: 'Request types' });
+    expect(within(types).getByText(/Applies to every type/)).toBeTruthy();
+
+    await user.click(within(types).getByRole('button', { name: 'Fetch/XHR' }));
+    await user.click(within(types).getByRole('button', { name: 'Pages' }));
+    expect(
+      within(types).getByRole('button', { name: 'Fetch/XHR' }).getAttribute('aria-pressed'),
+    ).toBe('true');
+    expect(screen.getByRole('tab', { name: /Filters/ }).textContent).toContain('1');
+
+    await user.click(within(types).getByRole('button', { name: 'Pages' }));
+    expect(within(types).getByRole('button', { name: 'Pages' }).getAttribute('aria-pressed')).toBe(
+      'false',
+    );
+
+    await user.click(within(types).getByRole('button', { name: 'Clear' }));
+    expect(within(types).getByText(/Applies to every type/)).toBeTruthy();
+    expect(screen.getByRole('tab', { name: /Filters/ }).textContent).not.toMatch(/\d/);
   });
 });

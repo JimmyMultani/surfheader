@@ -22,6 +22,16 @@ describe('appState', () => {
     expect((await appState.getValue()).paused).toBe(true);
   });
 
+  it('migrates v1 profiles to match every resource type', async () => {
+    const v1 = { profiles: [{ id: 'p1', name: 'Old' }], selectedProfileId: 'p1', paused: false };
+    await fakeBrowser.storage.local.set({ appState: v1, appState$: { v: 1 } });
+
+    await appState.migrate();
+
+    const migrated = await appState.getValue();
+    expect(migrated.profiles[0]).toEqual({ id: 'p1', name: 'Old', resourceTypes: [] });
+  });
+
   it('notifies watchers when the state changes', async () => {
     await appState.getValue();
     const seen: boolean[] = [];
