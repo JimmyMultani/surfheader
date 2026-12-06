@@ -20,7 +20,7 @@ Early development. Features land incrementally; see the pull requests for progre
 
 ## Install
 
-**Firefox:** download `surfheader-<version>.xpi` from the [latest release](https://github.com/JimmyMultani/surfheader/releases/latest) and open it in Firefox. Builds are signed by Mozilla as an unlisted add-on (there's no public store page), and Firefox updates them automatically from `https://jimmymultani.com/surfheader/updates.json`. That update check is made by Firefox itself, not by the extension.
+**Firefox:** download `surfheader-<version>.xpi` from the [latest release](https://github.com/surfheader/surfheader/releases/latest) and open it in Firefox. Builds are signed by Mozilla as an unlisted add-on (there's no public store page), and Firefox updates them automatically from the `updates.json` attached to the latest release. That update check is made by Firefox itself, not by the extension.
 
 **Chrome:** download `surfheader-<version>-chrome.zip` from the latest release, unzip it, open `chrome://extensions`, enable **Developer mode**, and choose **Load unpacked**.
 
@@ -48,8 +48,7 @@ Releases are automated with [release-please](https://github.com/googleapis/relea
 
 1. Tags the version and creates a GitHub release.
 2. Signs the Firefox build on AMO through the unlisted channel (`pnpm sign:firefox`).
-3. Attaches the signed `.xpi` and the Chrome zip to the release.
-4. Publishes `updates.json` and the `.xpi` to GitHub Pages so installed copies update.
+3. Attaches the signed `.xpi`, the Chrome zip, and `updates.json` to the release. Installed Firefox copies poll the latest release's `updates.json`, so they update once it's attached.
 
 Signing waits up to 60 minutes for AMO to approve the upload. If it takes longer, or publishing fails for another reason, re-publish that release once it's fixed:
 
@@ -63,7 +62,6 @@ This rebuilds the tag, skips the upload if AMO already has that version, waits f
 
 - **AMO API key:** generate one at addons.mozilla.org under **Tools → Manage API Keys**, and store it as the repository secrets `WEB_EXT_API_KEY` (JWT issuer) and `WEB_EXT_API_SECRET` (JWT secret). For local signing, keep them in the macOS Keychain as `amo-jwt-issuer` and `amo-jwt-secret`, or export the same environment variables.
 - **`RELEASE_PLEASE_TOKEN`:** a fine-grained personal access token for this repository with **Contents** and **Pull requests** set to read and write. Release PRs opened with the default token don't trigger CI, and `main` requires CI to pass.
-- **GitHub Pages:** set to deploy from GitHub Actions.
 
 The Firefox add-on ID (`surfheader@jimmymultani.com`) is tied to the AMO account on first signing. Never change it.
 

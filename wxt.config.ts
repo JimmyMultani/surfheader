@@ -32,8 +32,9 @@ export default defineConfig({
         gecko: {
           // Locked to the AMO listing on first signing, and stored data is keyed by it: never change it.
           id: 'surfheader@jimmymultani.com',
-          // Self-hosted updates on GitHub Pages; the release workflow publishes this file.
-          update_url: 'https://jimmymultani.com/surfheader/updates.json',
+          // Self-hosted updates; the release workflow attaches this file to each GitHub release.
+          update_url:
+            'https://github.com/surfheader/surfheader/releases/latest/download/updates.json',
           // 140 (ESR) is the first version that understands data_collection_permissions.
           strict_min_version: '140.0',
           data_collection_permissions: { required: ['none'] },
