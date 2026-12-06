@@ -20,6 +20,8 @@ Early development. Features land incrementally; see the pull requests for progre
 
 ## Install
 
+See the [docs](https://surfheader.github.io/surfheader/) for install steps and guides. In short:
+
 **Firefox:** download `surfheader-<version>.xpi` from the [latest release](https://github.com/surfheader/surfheader/releases/latest) and open it in Firefox. Builds are signed by Mozilla as an unlisted add-on (there's no public store page), and Firefox updates them automatically from the `updates.json` attached to the latest release. That update check is made by Firefox itself, not by the extension.
 
 **Chrome:** download `surfheader-<version>-chrome.zip` from the latest release, unzip it, open `chrome://extensions`, enable **Developer mode**, and choose **Load unpacked**.
@@ -41,6 +43,8 @@ pnpm compile        # Type-check
 ```
 
 Build output is written to `.output/`.
+
+The docs site lives in `docs/` and has its own `pnpm install`. Every user-facing change updates it in the same PR; see [`AGENTS.md`](AGENTS.md).
 
 ## Releasing
 
