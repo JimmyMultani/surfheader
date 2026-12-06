@@ -4,14 +4,26 @@ import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { createHeaderRule, createProfile, createUrlFilter } from '@/lib/profiles/factories';
+import type { OpenTabsState } from '@/hooks/useOpenTabs';
 import type { HeaderRule, Profile } from '@/lib/profiles/types';
 import ProfileTabs from './ProfileTabs';
 
-function Harness({ initial }: { initial: Profile }) {
+const OPEN_TABS: OpenTabsState = {
+  status: 'ready',
+  tabs: [
+    { id: 11, title: 'Local app' },
+    { id: 12, title: 'API docs' },
+    { id: 13, title: 'Staging' },
+  ],
+  activeTabId: 11,
+};
+
+function Harness({ initial, openTabs }: { initial: Profile; openTabs: OpenTabsState }) {
   const [profile, setProfile] = useState(initial);
   return (
     <ProfileTabs
       profile={profile}
+      openTabs={openTabs}
       onEditList={(key, edit) => setProfile((p) => ({ ...p, [key]: edit(p[key]) }))}
       onChange={(patch) => setProfile((p) => ({ ...p, ...patch }))}
     />
@@ -21,9 +33,12 @@ function Harness({ initial }: { initial: Profile }) {
 function setup(
   requestHeaders: HeaderRule[] = [createHeaderRule()],
   overrides: Partial<Profile> = {},
+  openTabs: OpenTabsState = OPEN_TABS,
 ) {
   const user = userEvent.setup();
-  render(<Harness initial={createProfile(0, { requestHeaders, ...overrides })} />);
+  render(
+    <Harness initial={createProfile(0, { requestHeaders, ...overrides })} openTabs={openTabs} />,
+  );
   return user;
 }
 
@@ -258,5 +273,60 @@ describe('ProfileTabs: filters', () => {
     await user.click(within(types).getByRole('button', { name: 'Clear' }));
     expect(within(types).getByText(/Applies to every type/)).toBeTruthy();
     expect(screen.getByRole('tab', { name: /Filters/ }).textContent).not.toMatch(/\d/);
+  });
+
+  it('limits the profile to this tab and other open tabs', async () => {
+    const user = setup();
+    await openFilters(user);
+    const tabs = screen.getByRole('region', { name: 'Tabs' });
+    expect(within(tabs).getByText(/Applies in every tab/)).toBeTruthy();
+
+    await user.click(within(tabs).getByRole('switch', { name: 'Only apply to chosen tabs' }));
+    expect(within(tabs).getByText('Local app')).toBeTruthy();
+    expect(within(tabs).getByText('This tab')).toBeTruthy();
+    expect(within(tabs).queryByRole('button', { name: '+ Add this tab' })).toBeNull();
+
+    await user.click(within(tabs).getByRole('button', { name: '+ Add another tab' }));
+    const menu = await screen.findByRole('menu');
+    expect(within(menu).queryByText('Local app')).toBeNull();
+    await user.click(within(menu).getByRole('menuitem', { name: 'Staging' }));
+
+    expect(
+      within(tabs)
+        .getAllByRole('listitem')
+        .map((li) => li.textContent),
+    ).toEqual([expect.stringContaining('Local app'), expect.stringContaining('Staging')]);
+    expect(screen.getByRole('tab', { name: /Filters/ }).textContent).toContain('1');
+  });
+
+  it('warns when no tabs are chosen and re-adds this tab', async () => {
+    const user = setup([], { tabIds: [] });
+    await openFilters(user);
+    const tabs = screen.getByRole('region', { name: 'Tabs' });
+    expect(within(tabs).getByText(/doesn't apply anywhere/)).toBeTruthy();
+
+    await user.click(within(tabs).getByRole('button', { name: '+ Add this tab' }));
+    expect(within(tabs).getByText('Local app')).toBeTruthy();
+
+    await user.click(within(tabs).getByRole('button', { name: 'Remove tab' }));
+    expect(within(tabs).getByText(/doesn't apply anywhere/)).toBeTruthy();
+  });
+
+  it('turns the tab limit off again', async () => {
+    const user = setup([], { tabIds: [12] });
+    await openFilters(user);
+    const tabs = screen.getByRole('region', { name: 'Tabs' });
+    expect(within(tabs).getByText('API docs')).toBeTruthy();
+
+    await user.click(within(tabs).getByRole('switch', { name: 'Only apply to chosen tabs' }));
+    expect(within(tabs).getByText(/Applies in every tab/)).toBeTruthy();
+    expect(within(tabs).queryByRole('listitem')).toBeNull();
+  });
+
+  it('shows when tabs could not be listed', async () => {
+    const user = setup([], { tabIds: [5] }, { status: 'error', error: 'No access' });
+    await openFilters(user);
+    expect(screen.getByRole('alert').textContent).toBe("Couldn't list tabs: No access");
+    expect(screen.getByText('Tab 5')).toBeTruthy();
   });
 });

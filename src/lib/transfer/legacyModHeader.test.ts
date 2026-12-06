@@ -165,4 +165,20 @@ describe('convertLegacyModHeader edge cases', () => {
     expect(profiles[0]!.resourceTypes).toEqual(['main_frame', 'xmlhttprequest']);
     expect(warnings).toEqual(['"P": skipped unsupported resource types: webtransport']);
   });
+
+  it('keeps an enabled tab filter with no tabs, since legacy tab ids are stale', () => {
+    const limited = convertLegacyModHeader({
+      title: 'P',
+      tabFilters: [{ enabled: true, tabId: 5 }],
+    });
+    expect(limited.profiles[0]!.tabIds).toEqual([]);
+    expect(limited.warnings).toEqual(['"P": tab filter kept, but its tabs need choosing again']);
+
+    const disabled = convertLegacyModHeader({
+      title: 'Q',
+      tabFilters: [{ enabled: false, tabId: 5 }],
+    });
+    expect(disabled.profiles[0]!.tabIds).toBeNull();
+    expect(disabled.warnings).toEqual([]);
+  });
 });

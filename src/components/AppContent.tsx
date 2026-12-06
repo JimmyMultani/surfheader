@@ -2,8 +2,10 @@ import { Settings } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { useAppState } from '@/hooks/useAppState';
 import { useHostAccess } from '@/hooks/useHostAccess';
+import { useOpenTabs } from '@/hooks/useOpenTabs';
 import { useTheme } from '@/hooks/useTheme';
 import type { PermissionsApi } from '@/lib/permissions/hostAccess';
+import type { TabsApi } from '@/lib/tabs/tabsApi';
 import {
   addProfile,
   appendProfiles,
@@ -25,6 +27,7 @@ import StatusMessage from './StatusMessage';
 
 export interface AppContentProps {
   permissions: PermissionsApi;
+  tabs: TabsApi;
   /** Extra icon buttons shown beside Settings in the sidebar (e.g. Open in tab). */
   sidebarActions?: ReactNode;
 }
@@ -35,10 +38,11 @@ type View = 'profile' | 'settings';
  * The SurfHeader UI (used by both the popup and the full-page view), connected to the persisted
  * app state and the browser's site-access permission.
  */
-export default function AppContent({ permissions, sidebarActions }: AppContentProps) {
+export default function AppContent({ permissions, tabs, sidebarActions }: AppContentProps) {
   const app = useAppState();
   const access = useHostAccess(permissions);
   const theme = useTheme();
+  const openTabs = useOpenTabs(tabs);
   const [view, setView] = useState<View>('profile');
 
   if (app.status === 'loading') {
@@ -110,6 +114,7 @@ export default function AppContent({ permissions, sidebarActions }: AppContentPr
             <ProfileTabs
               key={selected.id}
               profile={selected}
+              openTabs={openTabs}
               onEditList={(key, edit) =>
                 update((s) => updateProfileList(s, selected.id, key, edit))
               }

@@ -18,6 +18,11 @@ function profileResourceTypes(profile: Profile): ResourceType[] {
     : ALL_RESOURCE_TYPES;
 }
 
+/** A profile limited to tabs applies nowhere once all of its tabs are gone. */
+function appliesInSomeTab(profile: Profile): boolean {
+  return profile.tabIds === null || profile.tabIds.length > 0;
+}
+
 /**
  * Profiles that currently apply, lowest precedence first. The selected profile
  * comes last so it takes precedence over always-on profiles.
@@ -26,7 +31,7 @@ export function getActiveProfiles(state: AppState): Profile[] {
   if (state.paused) return [];
   const alwaysOn = state.profiles.filter((p) => p.alwaysOn && p.id !== state.selectedProfileId);
   const selected = state.profiles.find((p) => p.id === state.selectedProfileId);
-  return selected ? [...alwaysOn, selected] : alwaysOn;
+  return (selected ? [...alwaysOn, selected] : alwaysOn).filter(appliesInSomeTab);
 }
 
 /**
@@ -36,7 +41,7 @@ export function getActiveProfiles(state: AppState): Profile[] {
  * levels, higher for higher-precedence profiles (so the selected profile wins
  * header conflicts):
  *
- * Every rule is limited to the profile's resource types (all types by default).
+ * Every rule is limited to the profile's resource types and tabs (all by default).
  *
  * - `modifyHeaders` rules at the lower level: one matching every URL, or one
  *   per include pattern.
@@ -60,16 +65,19 @@ export function compileRules(state: AppState): DnrRule[] {
       ...(responseHeaders.length > 0 && { responseHeaders }),
     };
 
-    const resourceTypes = profileResourceTypes(profile);
+    const scope = {
+      resourceTypes: profileResourceTypes(profile),
+      ...(profile.tabIds !== null && { tabIds: profile.tabIds }),
+    };
     const includes = getActivePatterns(profile.urlFilters, 'include');
     if (includes.length === 0) {
-      push({ priority: modifyPriority, action, condition: { resourceTypes } });
+      push({ priority: modifyPriority, action, condition: scope });
     }
     for (const urlFilter of includes) {
       push({
         priority: modifyPriority,
         action,
-        condition: { resourceTypes, urlFilter },
+        condition: { ...scope, urlFilter },
       });
     }
 
@@ -77,7 +85,7 @@ export function compileRules(state: AppState): DnrRule[] {
       push({
         priority: modifyPriority + 1,
         action: { type: 'allow' },
-        condition: { resourceTypes, regexFilter },
+        condition: { ...scope, regexFilter },
       });
     }
   });

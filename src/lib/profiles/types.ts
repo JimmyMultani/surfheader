@@ -47,6 +47,12 @@ export interface Profile {
   urlFilters: UrlFilter[];
   /** Request types this profile applies to. Empty means every type. */
   resourceTypes: ResourceType[];
+  /**
+   * Tabs this profile is limited to, or `null` for every tab. Tab ids only last
+   * for a browser session, so closed tabs are pruned; an empty list means the
+   * profile applies nowhere until a tab is added.
+   */
+  tabIds: number[] | null;
 }
 
 export interface AppState {

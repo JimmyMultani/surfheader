@@ -225,3 +225,30 @@ describe('compileRules with resource types', () => {
     expect(rules.map((r) => r.condition.resourceTypes)).toEqual([['image'], ALL_RESOURCE_TYPES]);
   });
 });
+
+describe('compileRules with tab filters', () => {
+  it('limits every rule to the chosen tabs', () => {
+    const profile = profileWith(0, {
+      tabIds: [4, 9],
+      urlFilters: [createUrlFilter('exclude', { pattern: '/health$' })],
+    });
+    const rules = compileRules(stateWith([profile]));
+    expect(rules.map((r) => r.condition.tabIds)).toEqual([
+      [4, 9],
+      [4, 9],
+    ]);
+  });
+
+  it('leaves out tabIds when the profile applies to every tab', () => {
+    const [rule] = compileRules(stateWith([profileWith(0)]));
+    expect(rule!.condition).not.toHaveProperty('tabIds');
+  });
+
+  it("drops a tab-limited profile with no tabs, and doesn't count it", () => {
+    const a = profileWith(0, { alwaysOn: true, tabIds: [] });
+    const b = profileWith(1);
+    const state = stateWith([a, b], { selectedProfileId: b.id });
+    expect(getActiveProfiles(state).map((p) => p.id)).toEqual([b.id]);
+    expect(compileRules(state)).toHaveLength(1);
+  });
+});
