@@ -32,5 +32,7 @@ export interface DnrRule {
     urlFilter?: string;
     /** RE2 regular expression matched against the URL. */
     regexFilter?: string;
+    /** Only requests from these tabs (session rules only). */
+    tabIds?: number[];
   };
 }

@@ -4,12 +4,16 @@ import AppContent from '@/components/AppContent';
 import IconButton from '@/components/IconButton';
 import { browserPermissions } from '@/lib/permissions/browserPermissions';
 import type { PermissionsApi } from '@/lib/permissions/hostAccess';
+import { browserTabs } from '@/lib/tabs/browserTabs';
+import type { TabsApi } from '@/lib/tabs/tabsApi';
 
 export interface AppProps {
   /** `popup` is the fixed-size toolbar popup; `page` fills a browser tab. */
   layout?: 'popup' | 'page';
   /** Injectable for tests; the real browser permissions API by default. */
   permissions?: PermissionsApi;
+  /** Injectable for tests; the real browser tabs API by default. */
+  tabs?: TabsApi;
   /** Injectable for tests; opens the full-page view and closes the popup by default. */
   onOpenFullPage?: () => void;
 }
@@ -24,6 +28,7 @@ const surfaceClass = 'flex bg-white text-sm text-slate-900 dark:bg-slate-950 dar
 export default function App({
   layout = 'popup',
   permissions = browserPermissions,
+  tabs = browserTabs,
   onOpenFullPage = () => void openFullPage(),
 }: AppProps) {
   if (layout === 'page') {
@@ -32,7 +37,7 @@ export default function App({
         <div
           className={`${surfaceClass} h-full w-full max-w-5xl overflow-hidden rounded-xl border border-slate-200 shadow-sm dark:border-slate-800`}
         >
-          <AppContent permissions={permissions} />
+          <AppContent permissions={permissions} tabs={tabs} />
         </div>
       </div>
     );
@@ -42,6 +47,7 @@ export default function App({
     <div className={`${surfaceClass} h-[520px] w-[640px]`}>
       <AppContent
         permissions={permissions}
+        tabs={tabs}
         sidebarActions={
           <IconButton label="Open in tab" onClick={onOpenFullPage}>
             <ExternalLink aria-hidden size={16} />

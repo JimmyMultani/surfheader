@@ -5,6 +5,7 @@ import { replaceSessionRules, type SessionRulesApi } from '@/lib/background/sess
 import { browserPermissions } from '@/lib/permissions/browserPermissions';
 import { hasHostAccess, watchPermissions } from '@/lib/permissions/hostAccess';
 import { appState, updateAppState } from '@/lib/profiles/storage';
+import { pruneTabIds } from '@/lib/profiles/tabFilter';
 import type { AppState } from '@/lib/profiles/types';
 import { compileRules } from '@/lib/rules/compile';
 
@@ -44,6 +45,19 @@ async function sync(state: AppState): Promise<void> {
   await syncPauseMenu(state.paused);
 }
 
+/** Removes tab ids that fail `keep` from tab-limited profiles, writing only if something changed. */
+async function pruneTabs(keep: (tabId: number) => boolean): Promise<void> {
+  const state = await appState.getValue();
+  const next = pruneTabIds(state, keep);
+  if (next !== state) await appState.setValue(next);
+}
+
+/** Tab ids don't survive a restart (and closes can be missed), so keep only open tabs. */
+async function pruneClosedTabs(): Promise<void> {
+  const open = new Set((await browser.tabs.query({})).map((tab) => tab.id));
+  await pruneTabs((id) => open.has(id));
+}
+
 function setPaused(paused: boolean): Promise<AppState> {
   return updateAppState((state) => ({ ...state, paused }));
 }
@@ -78,6 +92,8 @@ export default defineBackground(() => {
     await setPaused(!paused);
   });
 
+  browser.tabs.onRemoved.addListener((closedId) => void pruneTabs((id) => id !== closedId));
+
   // Session rules don't survive a browser restart, so re-apply on startup.
-  void appState.getValue().then(scheduleSync);
+  void pruneClosedTabs().finally(() => void appState.getValue().then(scheduleSync));
 });

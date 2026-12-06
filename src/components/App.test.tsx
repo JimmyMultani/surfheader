@@ -5,6 +5,7 @@ import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createFakePermissions } from '@/lib/permissions/fakePermissions';
 import { appState } from '@/lib/profiles/storage';
+import { createFakeTabs } from '@/lib/tabs/fakeTabs';
 import App, { type AppProps } from './App';
 
 async function renderApp({
@@ -13,7 +14,13 @@ async function renderApp({
   ...props
 }: { hostAccess?: boolean; grantOnRequest?: boolean } & Omit<AppProps, 'permissions'> = {}) {
   const user = userEvent.setup();
-  render(<App permissions={createFakePermissions(hostAccess, grantOnRequest).api} {...props} />);
+  render(
+    <App
+      permissions={createFakePermissions(hostAccess, grantOnRequest).api}
+      tabs={createFakeTabs([{ id: 42, title: 'My app' }], 42).api}
+      {...props}
+    />,
+  );
   await screen.findByRole('navigation', { name: 'Profiles' });
   return user;
 }
@@ -237,6 +244,17 @@ describe('popup', () => {
 
     await waitFor(async () =>
       expect((await appState.getValue()).profiles[0]!.resourceTypes).toEqual(['xmlhttprequest']),
+    );
+  });
+
+  it('persists a tab limit for the tab the popup opened over', async () => {
+    const user = await renderApp();
+    await user.click(screen.getByRole('tab', { name: /Filters/ }));
+    await user.click(screen.getByRole('switch', { name: 'Only apply to chosen tabs' }));
+
+    expect(await screen.findByText('My app')).toBeTruthy();
+    await waitFor(async () =>
+      expect((await appState.getValue()).profiles[0]!.tabIds).toEqual([42]),
     );
   });
 

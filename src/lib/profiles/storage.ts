@@ -8,12 +8,17 @@ import type { AppState } from './types';
  */
 export const appState = storage.defineItem<AppState>('local:appState', {
   init: createDefaultState,
-  version: 2,
+  version: 3,
   migrations: {
     // v2: profiles can be limited to resource types (empty = all).
     2: (state: AppState) => ({
       ...state,
       profiles: state.profiles.map((profile) => ({ ...profile, resourceTypes: [] })),
+    }),
+    // v3: profiles can be limited to tabs (null = every tab).
+    3: (state: AppState) => ({
+      ...state,
+      profiles: state.profiles.map((profile) => ({ ...profile, tabIds: null })),
     }),
   },
 });

@@ -32,7 +32,8 @@ export function createExport(profiles: Profile[], now: Date = new Date()): SurfH
     format: EXPORT_FORMAT,
     version: EXPORT_VERSION,
     exportedAt: now.toISOString(),
-    profiles,
+    // Tab ids are session-only, so exports keep a tab limit but not the tabs.
+    profiles: profiles.map((p) => (p.tabIds === null ? p : { ...p, tabIds: [] })),
   };
 }
 
@@ -87,5 +88,7 @@ function sanitizeProfile(raw: JsonRecord, index: number): Profile {
         }),
       ),
     resourceTypes: [...new Set(asStrings(raw.resourceTypes).filter(isResourceType))],
+    // Tab ids only mean something in the session that exported them.
+    tabIds: Array.isArray(raw.tabIds) ? [] : null,
   });
 }

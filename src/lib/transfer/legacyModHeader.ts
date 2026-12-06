@@ -31,7 +31,6 @@ const UNSUPPORTED_LISTS: Record<string, string> = {
   setCookieHeaders: 'Set-Cookie modification',
   cspHeaders: 'CSP modification',
   urlReplacements: 'URL redirect',
-  tabFilters: 'tab filter',
   tabGroupFilters: 'tab group filter',
   windowFilters: 'window filter',
   timeFilters: 'time filter',
@@ -88,7 +87,18 @@ function convertProfile(raw: JsonRecord, index: number, warnings: string[]): Pro
       ...convertExcludes(asRecords(raw.excludeUrlFilters), note),
     ],
     resourceTypes: convertResourceTypes(asRecords(raw.resourceFilters), note),
+    tabIds: convertTabFilters(asRecords(raw.tabFilters), note),
   });
+}
+
+/** Legacy tab ids are from another session, so a tab-limited profile imports with no tabs. */
+function convertTabFilters(
+  filters: JsonRecord[],
+  note: (message: string) => void,
+): number[] | null {
+  if (!filters.some((f) => asBoolean(f.enabled, true))) return null;
+  note('tab filter kept, but its tabs need choosing again');
+  return [];
 }
 
 /**

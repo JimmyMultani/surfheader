@@ -1,13 +1,16 @@
 import { useState } from 'react';
+import type { OpenTabsState } from '@/hooks/useOpenTabs';
 import type { ProfileListKey, ProfilePatch } from '@/lib/profiles/operations';
 import type { Profile } from '@/lib/profiles/types';
 import { getActivePatterns } from '@/lib/rules/urlFilters';
 import HeaderEditor from './HeaderEditor';
 import ResourceTypeFilter from './ResourceTypeFilter';
+import TabFilter from './TabFilter';
 import UrlFilterEditor from './UrlFilterEditor';
 
 export interface ProfileTabsProps {
   profile: Profile;
+  openTabs: OpenTabsState;
   onEditList: <K extends ProfileListKey>(key: K, edit: (rows: Profile[K]) => Profile[K]) => void;
   onChange: (patch: ProfilePatch) => void;
 }
@@ -23,14 +26,15 @@ function activeCount(profile: Profile, key: ProfileListKey): number {
     return (
       getActivePatterns(profile.urlFilters, 'include').length +
       getActivePatterns(profile.urlFilters, 'exclude').length +
-      (profile.resourceTypes.length > 0 ? 1 : 0)
+      (profile.resourceTypes.length > 0 ? 1 : 0) +
+      (profile.tabIds !== null ? 1 : 0)
     );
   }
   return profile[key].filter((r) => r.enabled && r.name.trim() !== '').length;
 }
 
 /** Tabbed editor for a profile's request headers, response headers, and filters. */
-export default function ProfileTabs({ profile, onEditList, onChange }: ProfileTabsProps) {
+export default function ProfileTabs({ profile, openTabs, onEditList, onChange }: ProfileTabsProps) {
   const [activeKey, setActiveKey] = useState<ProfileListKey>('requestHeaders');
 
   return (
@@ -84,6 +88,11 @@ export default function ProfileTabs({ profile, onEditList, onChange }: ProfileTa
             <ResourceTypeFilter
               value={profile.resourceTypes}
               onChange={(resourceTypes) => onChange({ resourceTypes })}
+            />
+            <TabFilter
+              value={profile.tabIds}
+              openTabs={openTabs}
+              onChange={(tabIds) => onChange({ tabIds })}
             />
           </div>
         ) : (
