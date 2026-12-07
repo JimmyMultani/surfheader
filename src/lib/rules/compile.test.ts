@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  createCookieRule,
   createHeaderRule,
   createProfile,
   createRedirectRule,
@@ -324,5 +325,18 @@ describe('compileRules with redirects', () => {
   it('compiles headers and redirects side by side', () => {
     const rules = compileRules(stateWith([profileWith(0, { redirects: [redirect] })]));
     expect(rules.map((r) => r.action.type)).toEqual(['modifyHeaders', 'redirect']);
+  });
+});
+
+describe('compileRules with cookies', () => {
+  it('appends cookies to the Cookie header, even with no header rows', () => {
+    const profile = profileWith(0, {
+      requestHeaders: [],
+      cookies: [createCookieRule({ name: 'a', value: '1' })],
+    });
+    expect(compileRules(stateWith([profile]))[0]!.action).toEqual({
+      type: 'modifyHeaders',
+      requestHeaders: [{ header: 'Cookie', operation: 'append', value: 'a=1' }],
+    });
   });
 });

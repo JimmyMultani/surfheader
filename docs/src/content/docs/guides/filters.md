@@ -2,7 +2,7 @@
 title: Filters
 description: Limit a profile to certain URLs, request types, tabs, or a time window.
 sidebar:
-  order: 4
+  order: 5
 ---
 
 By default a profile's headers and redirects apply to every request. Filters narrow that down. Open a profile's **Filters** tab to set them. The number next to the tab counts the filters in use.

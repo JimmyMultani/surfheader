@@ -88,7 +88,7 @@ describe('SettingsView', () => {
     await paste(
       user,
       JSON.stringify([
-        { title: 'Old', headers: [], cookieHeaders: [{ name: 'a' }, { name: 'b' }] },
+        { title: 'Old', headers: [], setCookieHeaders: [{ name: 'a' }, { name: 'b' }] },
         { title: 'Older', headers: [] },
       ]),
     );
@@ -97,7 +97,7 @@ describe('SettingsView', () => {
     expect(onImport.mock.calls[0]![0]).toHaveLength(2);
     expect(screen.getByText('Imported 2 profiles.')).toBeTruthy();
     expect(
-      screen.getByText('"Old": skipped 2 cookie modifications (not supported yet)'),
+      screen.getByText('"Old": skipped 2 Set-Cookie modifications (not supported yet)'),
     ).toBeTruthy();
   });
 
@@ -125,7 +125,7 @@ describe('SettingsView', () => {
 
     expect(
       within(exportSection).getByText(
-        /Exports all 1 profile with their headers, redirects, and filters/,
+        /Exports all 1 profile with their headers, cookies, redirects, and filters/,
       ),
     ).toBeTruthy();
     await user.click(within(exportSection).getByRole('button', { name: 'Copy JSON' }));

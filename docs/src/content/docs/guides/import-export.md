@@ -2,7 +2,7 @@
 title: Import and export
 description: Back up your profiles, move them to another browser, or bring them over from ModHeader.
 sidebar:
-  order: 5
+  order: 6
 ---
 
 Import and export live in **Settings**. Choose the **Settings** icon at the bottom of the profile sidebar to open them.
@@ -16,7 +16,7 @@ Under **Export profiles**, choose:
 - **Copy JSON** to copy every profile to the clipboard.
 - **Download .json** to save them as `surfheader-profiles-<date>.json`.
 
-The export includes every profile's settings, headers, redirects, and filters. Tab filters are kept, but their tabs aren't, because tabs only exist in the browser session they came from. After importing, choose the tabs again.
+The export includes every profile's settings, headers, cookies, redirects, and filters. Tab filters are kept, but their tabs aren't, because tabs only exist in the browser session they came from. After importing, choose the tabs again.
 
 ## Import profiles
 
@@ -68,11 +68,15 @@ ModHeader URL replacements import as [regex redirects](/surfheader/guides/redire
 
 ModHeader changed single CSP directives, but browsers only let extensions replace a whole header. SurfHeader combines a profile's directives into one `Content-Security-Policy` response header row that replaces the page's entire policy. Check that it still allows what the page needs. See [Presets for response headers](/surfheader/guides/headers/#presets-for-response-headers) for other ways to handle CSP.
 
+### Cookies
+
+ModHeader cookie changes import as [cookies](/surfheader/guides/cookies/). ModHeader replaced a cookie the site had set, but SurfHeader adds yours alongside it, so a site cookie with the same name is still sent too, and comes first. See [How cookies are added](/surfheader/guides/cookies/#how-cookies-are-added) for ways around that.
+
 ### Not supported yet
 
 These are skipped, and listed after the import:
 
-- Cookie and `Set-Cookie` modifications
+- `Set-Cookie` modifications
 - Tab group and window filters
 - Request-method restrictions on URL filters
 - Filters saved in an old ModHeader format

@@ -19,7 +19,8 @@ Capture the `#root` element (the popup is 640 × 520) at 2× and save it to `doc
 | File                     | Shows                                          |
 | ------------------------ | ---------------------------------------------- |
 | `request-headers.png`    | Default view                                   |
-| `response-headers.png`   | **Response headers** tab                       |
+| `response-headers.png`   | **Response** tab                               |
+| `cookies.png`            | **Cookies** tab                                |
 | `redirects.png`          | **Redirects** tab                              |
 | `filters-urls.png`       | **Filters** tab, top                           |
 | `filters-types-tabs.png` | **Filters** tab, scrolled to **Request types** |

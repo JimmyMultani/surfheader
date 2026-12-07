@@ -5,16 +5,16 @@ sidebar:
   order: 2
 ---
 
-Each profile has a **Request headers** tab, for headers the browser sends to servers, and a **Response headers** tab, for headers the page receives back. The number next to each tab counts the rows that are turned on and have a name.
+Each profile has a **Request** tab, for headers the browser sends to servers, and a **Response** tab, for headers the page receives back. The number next to each tab counts the rows that are turned on and have a name.
 
 ## Add a header
 
-1. Select a profile, then open **Request headers** or **Response headers**.
+1. Select a profile, then open **Request** or **Response**.
 2. Choose **+ Add request header** (or **+ Add response header**).
 3. Enter the header name. Common names are suggested as you type.
 4. Enter the value.
 
-![Request headers tab with rows that set, append, and remove headers](../../../assets/screenshots/request-headers.png)
+![Request tab with rows that set, append, and remove headers](../../../assets/screenshots/request-headers.png)
 
 The change applies as soon as you type. There's no save button.
 
@@ -34,9 +34,9 @@ Response headers can always be appended to. Browsers only allow appending to som
 
 ## Presets for response headers
 
-![Response headers tab with a Presets menu next to the add button](../../../assets/screenshots/response-headers.png)
+![Response tab with a Presets menu next to the add button](../../../assets/screenshots/response-headers.png)
 
-The **Response headers** tab has a **Presets** menu next to **+ Add response header**. A preset adds ready-made rows, labelled with the preset's name in their comment. After that they're ordinary rows you can edit, turn off, or delete.
+The **Response** tab has a **Presets** menu next to **+ Add response header**. A preset adds ready-made rows, labelled with the preset's name in their comment. After that they're ordinary rows you can edit, turn off, or delete.
 
 - **Remove CSP** removes `Content-Security-Policy` and `Content-Security-Policy-Report-Only`, so the page can load and run scripts, styles, and other resources from anywhere.
 - **Replace CSP** adds a `Content-Security-Policy` row that allows everything. Edit its value to write your own policy.

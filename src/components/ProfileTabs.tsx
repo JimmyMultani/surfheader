@@ -2,9 +2,11 @@ import { useState } from 'react';
 import type { OpenTabsState } from '@/hooks/useOpenTabs';
 import type { ProfileListKey, ProfilePatch } from '@/lib/profiles/operations';
 import type { Profile } from '@/lib/profiles/types';
+import { getActiveCookies } from '@/lib/rules/cookies';
 import { getActivePatterns } from '@/lib/rules/urlFilters';
 import { RESPONSE_HEADER_PRESETS, applyPreset, isPresetApplied } from '@/lib/rules/presets';
 import { getActiveRedirects } from '@/lib/rules/redirects';
+import CookieEditor from './CookieEditor';
 import HeaderEditor from './HeaderEditor';
 import HeaderPresetMenu from './HeaderPresetMenu';
 import RedirectEditor from './RedirectEditor';
@@ -21,8 +23,9 @@ export interface ProfileTabsProps {
 }
 
 const TABS: { key: ProfileListKey; label: string }[] = [
-  { key: 'requestHeaders', label: 'Request headers' },
-  { key: 'responseHeaders', label: 'Response headers' },
+  { key: 'requestHeaders', label: 'Request' },
+  { key: 'responseHeaders', label: 'Response' },
+  { key: 'cookies', label: 'Cookies' },
   { key: 'redirects', label: 'Redirects' },
   { key: 'urlFilters', label: 'Filters' },
 ];
@@ -38,10 +41,11 @@ function activeCount(profile: Profile, key: ProfileListKey): number {
     );
   }
   if (key === 'redirects') return getActiveRedirects(profile.redirects).length;
+  if (key === 'cookies') return getActiveCookies(profile.cookies).length;
   return profile[key].filter((r) => r.enabled && r.name.trim() !== '').length;
 }
 
-/** Tabbed editor for a profile's headers, redirects, and filters. */
+/** Tabbed editor for a profile's headers, cookies, redirects, and filters. */
 export default function ProfileTabs({ profile, openTabs, onEditList, onChange }: ProfileTabsProps) {
   const [activeKey, setActiveKey] = useState<ProfileListKey>('requestHeaders');
 
@@ -50,7 +54,7 @@ export default function ProfileTabs({ profile, openTabs, onEditList, onChange }:
       <div
         role="tablist"
         aria-label="Profile sections"
-        className="flex gap-4 border-b border-slate-200 px-4 dark:border-slate-800"
+        className="flex gap-3 border-b border-slate-200 px-4 dark:border-slate-800"
       >
         {TABS.map((tab) => {
           const selected = tab.key === activeKey;
@@ -64,7 +68,7 @@ export default function ProfileTabs({ profile, openTabs, onEditList, onChange }:
               aria-selected={selected}
               aria-controls={`${tab.key}-panel`}
               onClick={() => setActiveKey(tab.key)}
-              className={`-mb-px border-b-2 py-2 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-sky-500 ${
+              className={`-mb-px border-b-2 py-2 text-xs whitespace-nowrap font-medium transition-colors focus-visible:outline-2 focus-visible:outline-sky-500 ${
                 selected
                   ? 'border-sky-500 text-slate-900 dark:text-slate-100'
                   : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
@@ -107,6 +111,8 @@ export default function ProfileTabs({ profile, openTabs, onEditList, onChange }:
               onChange={(activeUntil) => onChange({ activeUntil })}
             />
           </div>
+        ) : activeKey === 'cookies' ? (
+          <CookieEditor cookies={profile.cookies} onEdit={(edit) => onEditList('cookies', edit)} />
         ) : activeKey === 'redirects' ? (
           <RedirectEditor
             redirects={profile.redirects}

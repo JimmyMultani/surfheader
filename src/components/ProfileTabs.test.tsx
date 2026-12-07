@@ -60,7 +60,7 @@ describe('ProfileTabs: headers', () => {
 
     expect(names()).toEqual(['X-Debug']);
     expect(screen.getByLabelText('Header value')).toHaveProperty('value', 'true');
-    expect(screen.getByRole('tab', { name: /Request headers/ }).textContent).toContain('1');
+    expect(screen.getByRole('tab', { name: /^Request/ }).textContent).toContain('1');
   });
 
   it('adds a header and focuses its name field', async () => {
@@ -92,7 +92,7 @@ describe('ProfileTabs: headers', () => {
     expect(screen.getByRole('switch', { name: 'Enable X-A' }).getAttribute('aria-checked')).toBe(
       'false',
     );
-    expect(screen.getByRole('tab', { name: /Request headers/ }).textContent).not.toContain('1');
+    expect(screen.getByRole('tab', { name: /^Request/ }).textContent).not.toContain('1');
   });
 
   it('deletes a row and restores it in place with undo', async () => {
@@ -176,7 +176,7 @@ describe('ProfileTabs: headers', () => {
 
   it('switches to response headers', async () => {
     const user = setup();
-    await user.click(screen.getByRole('tab', { name: /Response headers/ }));
+    await user.click(screen.getByRole('tab', { name: /^Response/ }));
 
     expect(screen.getByText('No response headers in this profile yet.')).toBeTruthy();
     await user.click(screen.getByRole('button', { name: '+ Add response header' }));
@@ -384,12 +384,12 @@ describe('ProfileTabs: filters', () => {
 
   it('adds response header presets once', async () => {
     const user = setup();
-    await user.click(screen.getByRole('tab', { name: /Response headers/ }));
+    await user.click(screen.getByRole('tab', { name: /^Response/ }));
     await user.click(screen.getByRole('button', { name: 'Presets' }));
     const first = await screen.findByRole('menu');
     await user.click(within(first).getByRole('menuitem', { name: /^Remove CSP/ }));
     expect(names()).toEqual(['Content-Security-Policy', 'Content-Security-Policy-Report-Only']);
-    expect(screen.getByRole('tab', { name: /Response headers/ }).textContent).toContain('2');
+    expect(screen.getByRole('tab', { name: /^Response/ }).textContent).toContain('2');
 
     await user.click(screen.getByRole('button', { name: 'Presets' }));
     const menu = await screen.findByRole('menu');
@@ -401,5 +401,25 @@ describe('ProfileTabs: filters', () => {
   it('only offers presets for response headers', () => {
     setup();
     expect(screen.queryByRole('button', { name: 'Presets' })).toBeNull();
+  });
+
+  it('adds a cookie, flags problems, and counts valid ones', async () => {
+    const user = setup();
+    await user.click(screen.getByRole('tab', { name: /Cookies/ }));
+    expect(screen.getByText('No cookies in this profile yet.')).toBeTruthy();
+
+    await user.click(screen.getByRole('button', { name: '+ Add cookie' }));
+    expect(document.activeElement).toBe(screen.getByLabelText('Cookie name'));
+    await user.type(screen.getByLabelText('Cookie name'), 'session id');
+    expect(screen.getByLabelText('Cookie name').getAttribute('aria-invalid')).toBe('true');
+    expect(screen.getByRole('tab', { name: /Cookies/ }).textContent).not.toMatch(/\d/);
+
+    await user.clear(screen.getByLabelText('Cookie name'));
+    await user.type(screen.getByLabelText('Cookie name'), 'session');
+    await user.type(screen.getByLabelText('Cookie value'), 'abc');
+    expect(screen.getByRole('tab', { name: /Cookies/ }).textContent).toContain('1');
+
+    await user.click(screen.getByRole('button', { name: 'Remove cookie' }));
+    expect(screen.getByText('No cookies in this profile yet.')).toBeTruthy();
   });
 });

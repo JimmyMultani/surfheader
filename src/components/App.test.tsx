@@ -271,6 +271,21 @@ describe('popup', () => {
     );
   });
 
+  it('persists cookies to the selected profile', async () => {
+    const user = await renderApp();
+    await user.click(screen.getByRole('tab', { name: /Cookies/ }));
+    await user.click(screen.getByRole('button', { name: '+ Add cookie' }));
+    await user.type(screen.getByLabelText('Cookie name'), 'session');
+    await user.type(screen.getByLabelText('Cookie value'), 'abc');
+
+    await waitFor(async () =>
+      expect((await appState.getValue()).profiles[0]!.cookies[0]).toMatchObject({
+        name: 'session',
+        value: 'abc',
+      }),
+    );
+  });
+
   it('persists redirects to the selected profile', async () => {
     const user = await renderApp();
     await user.click(screen.getByRole('tab', { name: /Redirects/ }));

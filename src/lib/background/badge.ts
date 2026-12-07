@@ -1,5 +1,6 @@
 import type { AppState } from '../profiles/types';
 import { getActiveProfiles } from '../rules/compile';
+import { getActiveCookies } from '../rules/cookies';
 import { compileHeaders } from '../rules/headers';
 import { getActiveRedirects } from '../rules/redirects';
 
@@ -14,7 +15,7 @@ const ERROR_COLOR = '#dc2626';
 const ACCESS_COLOR = '#d97706';
 
 /**
- * Header changes and redirects across active profiles. Counted per profile
+ * Header changes, cookies, and redirects across active profiles. Counted per profile
  * rather than per rule, since a profile with several include filters compiles
  * to several rules carrying the same headers.
  */
@@ -24,6 +25,7 @@ export function countActiveChanges(state: AppState, now: number = Date.now()): n
       total +
       compileHeaders(profile.requestHeaders, 'request').length +
       compileHeaders(profile.responseHeaders, 'response').length +
+      getActiveCookies(profile.cookies).length +
       getActiveRedirects(profile.redirects).length,
     0,
   );

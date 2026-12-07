@@ -1,5 +1,6 @@
 import type { AppState, Profile } from '../profiles/types';
 import { RESOURCE_TYPES } from '../profiles/resourceTypes';
+import { mergeCookies } from './cookies';
 import { compileHeaders } from './headers';
 import { getActiveRedirects } from './redirects';
 import type { DnrRule, ResourceType } from './types';
@@ -54,7 +55,7 @@ export function getActiveProfiles(state: AppState, now: number = Date.now()): Pr
 /**
  * Compiles app state into `declarativeNetRequest` session rules.
  *
- * Each active profile with applicable headers or redirects gets a priority
+ * Each active profile with applicable headers, cookies, or redirects gets a priority
  * band of two levels, higher for higher-precedence profiles (so the selected
  * profile wins conflicts). Every rule is limited to the profile's resource
  * types and tabs (all by default).
@@ -72,7 +73,10 @@ export function compileRules(state: AppState, now: number = Date.now()): DnrRule
   const push = (rule: Omit<DnrRule, 'id'>) => rules.push({ id: rules.length + 1, ...rule });
 
   getActiveProfiles(state, now).forEach((profile, index) => {
-    const requestHeaders = compileHeaders(profile.requestHeaders, 'request');
+    const requestHeaders = mergeCookies(
+      compileHeaders(profile.requestHeaders, 'request'),
+      profile.cookies,
+    );
     const responseHeaders = compileHeaders(profile.responseHeaders, 'response');
     const hasHeaders = requestHeaders.length > 0 || responseHeaders.length > 0;
     const redirects = getActiveRedirects(profile.redirects);

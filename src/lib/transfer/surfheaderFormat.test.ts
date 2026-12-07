@@ -93,6 +93,16 @@ describe('parseSurfHeaderExport', () => {
     ]);
   });
 
+  it('imports cookies, repairing malformed fields', () => {
+    const result = parseSurfHeaderExport({
+      format: 'surfheader',
+      version: 1,
+      profiles: [{ cookies: [{ name: 'a', value: 1, enabled: 'no' }, null] }],
+    });
+    if ('error' in result) throw new Error(result.error);
+    expect(result.profiles[0]!.cookies).toMatchObject([{ enabled: true, name: 'a', value: '' }]);
+  });
+
   it('rejects newer or missing versions', () => {
     expect(
       parseSurfHeaderExport({ format: 'surfheader', version: 2, profiles: [] }),

@@ -1,12 +1,13 @@
 import {
   PROFILE_COLORS,
+  createCookieRule,
   createHeaderRule,
   createProfile,
   createRedirectRule,
   createUrlFilter,
 } from '../profiles/factories';
 import { isResourceType, type ResourceType } from '../profiles/resourceTypes';
-import type { HeaderRule, Profile, RedirectRule, UrlFilter } from '../profiles/types';
+import type { CookieRule, HeaderRule, Profile, RedirectRule, UrlFilter } from '../profiles/types';
 import { CSP } from '../rules/presets';
 import { isSupportedRegex } from '../rules/urlFilters';
 import {
@@ -30,7 +31,6 @@ import type { ImportResult } from './types';
 
 /** Legacy features SurfHeader doesn't support yet (singular label), reported when present. */
 const UNSUPPORTED_LISTS: Record<string, string> = {
-  cookieHeaders: 'cookie modification',
   setCookieHeaders: 'Set-Cookie modification',
   tabGroupFilters: 'tab group filter',
   windowFilters: 'window filter',
@@ -85,6 +85,7 @@ function convertProfile(raw: JsonRecord, index: number, warnings: string[]): Pro
       ...asRecords(raw.respHeaders).map(toRule),
       ...convertCsp(asRecords(raw.cspHeaders), note),
     ],
+    cookies: convertCookies(asRecords(raw.cookieHeaders), note),
     urlFilters: [
       ...convertIncludes(asRecords(raw.urlFilters), note),
       ...convertExcludes(asRecords(raw.excludeUrlFilters), note),
@@ -94,6 +95,23 @@ function convertProfile(raw: JsonRecord, index: number, warnings: string[]): Pro
     tabIds: convertTabFilters(asRecords(raw.tabFilters), note),
     activeUntil: convertTimeFilters(asRecords(raw.timeFilters)),
   });
+}
+
+/** Legacy cookie rows replaced a cookie; SurfHeader can only add one alongside the site's. */
+function convertCookies(rows: JsonRecord[], note: (message: string) => void): CookieRule[] {
+  const cookies = rows
+    .filter((c) => asString(c.name).trim() !== '')
+    .map((c) =>
+      createCookieRule({
+        enabled: asBoolean(c.enabled, true),
+        name: asString(c.name).trim(),
+        value: asString(c.value),
+      }),
+    );
+  if (cookies.length > 0) {
+    note("cookies are now added alongside the site's own instead of replacing them");
+  }
+  return cookies;
 }
 
 /**

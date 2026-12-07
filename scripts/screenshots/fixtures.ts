@@ -1,4 +1,5 @@
 import {
+  createCookieRule,
   createHeaderRule,
   createProfile,
   createRedirectRule,
@@ -21,6 +22,11 @@ export function createDemoState(): AppState {
     responseHeaders: [
       createHeaderRule({ name: 'Access-Control-Allow-Origin', value: '*' }),
       createHeaderRule({ name: 'X-Frame-Options', value: '', comment: 'Allow framing' }),
+    ],
+    cookies: [
+      createCookieRule({ name: 'session_id', value: 'test-user-42' }),
+      createCookieRule({ name: 'feature_new_checkout', value: 'on' }),
+      createCookieRule({ name: 'theme', value: 'dark', enabled: false }),
     ],
     redirects: [
       createRedirectRule({ from: 'https://api.example.com', to: 'http://localhost:3000' }),

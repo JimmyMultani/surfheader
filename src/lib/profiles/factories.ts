@@ -1,5 +1,6 @@
 import type {
   AppState,
+  CookieRule,
   HeaderRule,
   Profile,
   RedirectRule,
@@ -34,6 +35,10 @@ export function createHeaderRule(overrides: Partial<HeaderRule> = {}): HeaderRul
   };
 }
 
+export function createCookieRule(overrides: Partial<CookieRule> = {}): CookieRule {
+  return { id: createId(), enabled: true, name: '', value: '', ...overrides };
+}
+
 export function createUrlFilter(
   type: UrlFilterType = 'include',
   overrides: Partial<UrlFilter> = {},
@@ -65,6 +70,7 @@ export function createProfile(existingCount: number, overrides: Partial<Profile>
     alwaysOn: false,
     requestHeaders: [createHeaderRule()],
     responseHeaders: [],
+    cookies: [],
     urlFilters: [],
     redirects: [],
     resourceTypes: [],
