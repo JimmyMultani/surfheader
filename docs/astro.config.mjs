@@ -6,6 +6,11 @@ import { defineConfig } from 'astro/config';
 export default defineConfig({
   site: 'https://surfheader.github.io',
   base: '/surfheader',
+  vite: {
+    // Pin this project's tsconfig. Otherwise Vite's resolver walks up to the extension's root
+    // tsconfig, which extends `.wxt/tsconfig.json` and fails when the root hasn't been installed.
+    tsconfig: './tsconfig.json',
+  },
   integrations: [
     starlight({
       title: 'SurfHeader',
