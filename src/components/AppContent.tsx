@@ -12,6 +12,7 @@ import {
   getSelectedProfile,
   duplicateProfile,
   removeProfile,
+  reorderProfiles,
   selectProfile,
   togglePaused,
   updateProfileList,
@@ -74,6 +75,7 @@ export default function AppContent({ permissions, tabs, sidebarActions }: AppCon
           update(addProfile);
           setView('profile');
         }}
+        onReorder={(activeId, overId) => update((s) => reorderProfiles(s, activeId, overId))}
         footer={
           <>
             <IconButton

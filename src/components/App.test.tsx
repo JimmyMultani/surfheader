@@ -27,7 +27,10 @@ async function renderApp({
 
 function profileButtons() {
   const nav = screen.getByRole('navigation', { name: 'Profiles' });
-  return within(within(nav).getByRole('list')).getAllByRole('button');
+  // Skip the drag handles, which are buttons too.
+  return within(within(nav).getByRole('list'))
+    .getAllByRole('button')
+    .filter((b) => !b.getAttribute('aria-label')?.startsWith('Reorder '));
 }
 
 describe('popup', () => {

@@ -19,7 +19,8 @@ export default function ProfileListItem({
       type="button"
       onClick={onSelect}
       aria-current={selected ? 'true' : undefined}
-      className={`flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-sky-500 ${
+      // Room for the drag handle that the sortable list item shows on hover or focus.
+      className={`flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left transition-colors group-focus-within:pr-6 group-hover:pr-6 focus-visible:outline-2 focus-visible:outline-sky-500 ${
         selected
           ? 'bg-white shadow-sm ring-1 ring-slate-200 dark:bg-slate-800 dark:ring-slate-700'
           : 'hover:bg-slate-200/60 dark:hover:bg-slate-800/60'

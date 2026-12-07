@@ -1,4 +1,5 @@
 import { createId, createProfile } from './factories';
+import { reorderRow } from './rows';
 import type { AppState, Profile } from './types';
 
 export type ProfilePatch = Partial<Omit<Profile, 'id'>>;
@@ -57,6 +58,12 @@ export function duplicateProfile(state: AppState, id: string): AppState {
   const profiles = [...state.profiles];
   profiles.splice(index + 1, 0, copy);
   return { ...state, profiles, selectedProfileId: copy.id };
+}
+
+/** Moves a profile to another profile's position, as when dropping a dragged one. */
+export function reorderProfiles(state: AppState, activeId: string, overId: string): AppState {
+  const profiles = reorderRow(state.profiles, activeId, overId);
+  return profiles === state.profiles ? state : { ...state, profiles };
 }
 
 /** Appends imported profiles after the existing ones and selects the first imported one. */

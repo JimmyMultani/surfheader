@@ -1,14 +1,20 @@
+import { DndContext, closestCenter, type DragEndEvent } from '@dnd-kit/core';
+import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import type { ReactNode } from 'react';
 import { useNow } from '@/hooks/useNow';
+import { useSortableSensors } from '@/hooks/useSortableSensors';
 import { getInactiveReason } from '@/lib/profiles/status';
 import type { Profile } from '@/lib/profiles/types';
 import ProfileListItem from './ProfileListItem';
+import SortableProfileItem from './SortableProfileItem';
 
 export interface ProfileSidebarProps {
   profiles: Profile[];
   selectedProfileId: string;
   onSelect: (id: string) => void;
   onAdd: () => void;
+  /** Moves the dragged profile `activeId` to the position of `overId`. */
+  onReorder: (activeId: string, overId: string) => void;
   /** Extra actions rendered side by side below "New profile" (typically icon buttons). */
   footer?: ReactNode;
 }
@@ -18,8 +24,14 @@ export default function ProfileSidebar({
   selectedProfileId,
   onSelect,
   onAdd,
+  onReorder,
   footer,
 }: ProfileSidebarProps) {
+  const sensors = useSortableSensors();
+  const drop = ({ active, over }: DragEndEvent) => {
+    if (over && active.id !== over.id) onReorder(String(active.id), String(over.id));
+  };
+
   // Tick only while a time limit could run out, so "Expired" appears on time.
   const now = useNow(
     15_000,
@@ -34,18 +46,26 @@ export default function ProfileSidebar({
       <h2 className="px-3 pt-3 pb-1 text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
         Profiles
       </h2>
-      <ul className="flex-1 space-y-0.5 overflow-y-auto px-2">
-        {profiles.map((profile) => (
-          <li key={profile.id}>
-            <ProfileListItem
-              profile={profile}
-              selected={profile.id === selectedProfileId}
-              inactiveReason={getInactiveReason(profile, now)}
-              onSelect={() => onSelect(profile.id)}
-            />
-          </li>
-        ))}
-      </ul>
+      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={drop}>
+        <SortableContext items={profiles.map((p) => p.id)} strategy={verticalListSortingStrategy}>
+          <ul className="flex-1 space-y-0.5 overflow-y-auto px-2">
+            {profiles.map((profile) => (
+              <SortableProfileItem
+                key={profile.id}
+                id={profile.id}
+                name={profile.name || 'Untitled'}
+              >
+                <ProfileListItem
+                  profile={profile}
+                  selected={profile.id === selectedProfileId}
+                  inactiveReason={getInactiveReason(profile, now)}
+                  onSelect={() => onSelect(profile.id)}
+                />
+              </SortableProfileItem>
+            ))}
+          </ul>
+        </SortableContext>
+      </DndContext>
       <div className="space-y-1 border-t border-slate-200 p-2 dark:border-slate-800">
         <button
           type="button"
