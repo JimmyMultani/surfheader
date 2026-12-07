@@ -12,6 +12,7 @@ import {
   duplicateProfile,
   getSelectedProfile,
   removeProfile,
+  reorderProfiles,
   selectProfile,
   togglePaused,
   updateProfileList,
@@ -75,6 +76,22 @@ describe('duplicateProfile', () => {
   it('ignores unknown profiles', () => {
     const state = stateWith(1);
     expect(duplicateProfile(state, 'missing')).toBe(state);
+  });
+});
+
+describe('reorderProfiles', () => {
+  it('moves a profile to the drop position and keeps the selection', () => {
+    const state = stateWith(3, 1);
+    const [a, b, c] = state.profiles;
+    const next = reorderProfiles(state, a!.id, c!.id);
+    expect(next.profiles.map((p) => p.id)).toEqual([b!.id, c!.id, a!.id]);
+    expect(next.selectedProfileId).toBe(b!.id);
+  });
+
+  it('leaves state unchanged for a no-op or unknown drop', () => {
+    const state = stateWith(2);
+    expect(reorderProfiles(state, state.profiles[0]!.id, state.profiles[0]!.id)).toBe(state);
+    expect(reorderProfiles(state, 'x', state.profiles[0]!.id)).toBe(state);
   });
 });
 

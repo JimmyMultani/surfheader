@@ -31,7 +31,7 @@ Each profile has:
 
 The **selected** profile always applies. To keep another profile applying while you work in a different one, turn on its **Always on** switch. Always-on profiles are marked **Always on** in the sidebar.
 
-When the selected profile and an always-on profile change the same header or redirect the same URL, the selected profile wins.
+When the selected profile and an always-on profile change the same header or redirect the same URL, the selected profile wins. Between two always-on profiles, the one lower in the sidebar wins. To change that, [reorder them](#reorder-profiles).
 
 A profile's filters can still stop it from applying, for example to limit it to certain URLs or tabs, or to turn it off after a set time. See [Filters](/surfheader/guides/filters/).
 
@@ -39,6 +39,10 @@ The sidebar warns when a profile's filters stop it from applying anywhere:
 
 - **Expired**: its [time limit](/surfheader/guides/filters/#time-limit) has passed.
 - **No tabs**: it's [limited to tabs](/surfheader/guides/filters/#tabs), but none are left, for example because they were closed.
+
+## Reorder profiles
+
+Hover over a profile in the sidebar and drag the handle that appears on its right. With the keyboard, tab to the handle, press <kbd>Space</kbd> to pick the profile up, move it with the arrow keys, and press <kbd>Space</kbd> again to drop it.
 
 ## Duplicate a profile
 

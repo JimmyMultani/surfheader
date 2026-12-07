@@ -12,12 +12,14 @@ function renderSidebar(profiles: Profile[]) {
       selectedProfileId={profiles[0]!.id}
       onSelect={() => {}}
       onAdd={() => {}}
+      onReorder={() => {}}
     />,
   );
   const list = within(screen.getByRole('navigation', { name: 'Profiles' })).getByRole('list');
   return () =>
     within(list)
       .getAllByRole('button')
+      .filter((b) => !b.getAttribute('aria-label')?.startsWith('Reorder '))
       .map((b) => b.textContent);
 }
 
@@ -51,5 +53,11 @@ describe('ProfileSidebar', () => {
 
     act(() => vi.advanceTimersByTime(15_000));
     expect(labels()).toEqual(['1SoonExpired']);
+  });
+
+  it('gives each profile a labelled drag handle', () => {
+    renderSidebar([createProfile(0, { name: 'A' }), createProfile(1, { name: '' })]);
+    expect(screen.getByRole('button', { name: 'Reorder A' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Reorder Untitled' })).toBeTruthy();
   });
 });
