@@ -1,8 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { createProfile } from './factories';
+import {
+  createCookieRule,
+  createHeaderRule,
+  createProfile,
+  createRedirectRule,
+  createUrlFilter,
+} from './factories';
 import {
   addProfile,
   appendProfiles,
+  duplicateProfile,
   getSelectedProfile,
   removeProfile,
   selectProfile,
@@ -23,6 +30,51 @@ describe('addProfile', () => {
     expect(next.profiles).toHaveLength(3);
     expect(next.profiles[2]!.name).toBe('Profile 3');
     expect(next.selectedProfileId).toBe(next.profiles[2]!.id);
+  });
+});
+
+describe('duplicateProfile', () => {
+  it('inserts a copy after the original with fresh ids and selects it', () => {
+    const original = createProfile(0, {
+      name: 'API',
+      alwaysOn: true,
+      requestHeaders: [createHeaderRule({ name: 'X-A', value: '1' })],
+      cookies: [createCookieRule({ name: 'c' })],
+      urlFilters: [createUrlFilter('include', { pattern: 'a.test' })],
+      redirects: [createRedirectRule({ from: 'https://a.test', to: 'http://b.test' })],
+      tabIds: [4],
+    });
+    const other = createProfile(1);
+    const state: AppState = {
+      profiles: [original, other],
+      selectedProfileId: other.id,
+      paused: false,
+    };
+
+    const next = duplicateProfile(state, original.id);
+    const copy = next.profiles[1]!;
+    expect(next.profiles.map((p) => p.name)).toEqual(['API', 'API copy', 'Profile 2']);
+    expect(next.selectedProfileId).toBe(copy.id);
+    expect(copy).toMatchObject({
+      alwaysOn: false,
+      requestHeaders: [{ name: 'X-A', value: '1' }],
+      cookies: [{ name: 'c' }],
+      urlFilters: [{ pattern: 'a.test' }],
+      redirects: [{ from: 'https://a.test' }],
+      tabIds: [4],
+    });
+
+    const ids = (p: typeof copy) => [
+      p.id,
+      ...[p.requestHeaders, p.cookies, p.urlFilters, p.redirects].flat().map((r) => r.id),
+    ];
+    expect(ids(copy).some((id) => ids(original).includes(id))).toBe(false);
+    expect(copy.tabIds).not.toBe(original.tabIds);
+  });
+
+  it('ignores unknown profiles', () => {
+    const state = stateWith(1);
+    expect(duplicateProfile(state, 'missing')).toBe(state);
   });
 });
 

@@ -1,13 +1,16 @@
+import { Copy } from 'lucide-react';
 import type { ProfilePatch } from '@/lib/profiles/operations';
 import type { Profile } from '@/lib/profiles/types';
 import ColorPicker from './ColorPicker';
 import DeleteProfileButton from './DeleteProfileButton';
+import IconButton from './IconButton';
 import Switch from './Switch';
 
 export interface ProfileSettingsProps {
   profile: Profile;
   canDelete: boolean;
   onChange: (patch: ProfilePatch) => void;
+  onDuplicate: () => void;
   onDelete: () => void;
 }
 
@@ -18,6 +21,7 @@ export default function ProfileSettings({
   profile,
   canDelete,
   onChange,
+  onDuplicate,
   onDelete,
 }: ProfileSettingsProps) {
   return (
@@ -56,7 +60,12 @@ export default function ProfileSettings({
             />
             Always on
           </label>
-          <DeleteProfileButton key={profile.id} disabled={!canDelete} onConfirm={onDelete} />
+          <div className="flex items-center gap-0.5">
+            <IconButton label="Duplicate profile" onClick={onDuplicate}>
+              <Copy aria-hidden size={15} />
+            </IconButton>
+            <DeleteProfileButton key={profile.id} disabled={!canDelete} onConfirm={onDelete} />
+          </div>
         </div>
       </div>
     </section>
