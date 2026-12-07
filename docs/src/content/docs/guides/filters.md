@@ -1,0 +1,69 @@
+---
+title: Filters
+description: Limit a profile to certain URLs, request types, tabs, or a time window.
+sidebar:
+  order: 3
+---
+
+By default a profile's headers apply to every request. Filters narrow that down. Open a profile's **Filters** tab to set them. The number next to the tab counts the filters in use.
+
+A request has to pass every filter you set. For example, a profile limited to `*://localhost:3000/*` and to **Fetch/XHR** only changes API calls to `localhost:3000`, not page loads.
+
+## Only apply to (include patterns)
+
+Choose **+ Add include pattern** to limit the profile to matching URLs. With no include patterns, the profile applies to every URL. With several, a URL only needs to match one.
+
+Patterns can match anywhere in the URL, and use these special characters:
+
+| Character                | Matches                                                       |
+| ------------------------ | ------------------------------------------------------------- |
+| `*`                      | Any characters, including none.                               |
+| `\|` at the start or end | The start or end of the URL.                                  |
+| `\|\|` at the start      | The start of a domain name, including subdomains.             |
+| `^`                      | A separator, such as `/`, `?`, or `:`, or the end of the URL. |
+
+Some examples:
+
+| Pattern                | Matches                                                |
+| ---------------------- | ------------------------------------------------------ |
+| `*://localhost:3000/*` | Anything on `localhost` port 3000, over HTTP or HTTPS. |
+| `\|\|api.example.com^` | `api.example.com` and its subdomains.                  |
+| `/graphql`             | Any URL containing `/graphql`.                         |
+
+Patterns can't contain spaces or non-ASCII characters. An invalid pattern is marked with a warning and ignored.
+
+## Never apply to (exclude regexes)
+
+Choose **+ Add exclude regex** to skip URLs that match a regular expression, such as `^https://prod\.` to avoid production hosts. Lookarounds and backreferences aren't supported. An unsupported regex is marked with a warning and ignored.
+
+:::caution
+Because of how browsers apply rules, a URL that matches an exclude skips this profile **and every lower-priority profile**. Always-on profiles rank below the selected one, so an exclude in the selected profile also stops always-on profiles for that URL.
+:::
+
+Excludes only apply within the profile's request types and tabs.
+
+## Request types
+
+Choose request types to limit the profile to them, such as **Pages** for top-level page loads or **Fetch/XHR** for API calls. With none chosen, the profile applies to every type. Choose **Clear** to go back to every type.
+
+The available types are **Pages**, **Frames**, **Fetch/XHR**, **Scripts**, **Stylesheets**, **Images**, **Fonts**, **Media**, **WebSockets**, **Plugins**, **Pings**, **CSP reports**, and **Other**.
+
+## Tabs
+
+Turn on **Tabs** to limit the profile to tabs you choose. It starts with the current tab. Then:
+
+- Choose **+ Add this tab** to add the current tab.
+- Choose **+ Add another tab** to pick from your open tabs.
+- Choose the **×** next to a tab to remove it.
+
+Closed tabs are removed from the list automatically. Browsers don't keep tab identities across restarts, so the list is cleared when you restart the browser.
+
+:::note
+With **Tabs** on and no tabs in the list, the profile doesn't apply anywhere. Turn **Tabs** off to apply it in every tab again.
+:::
+
+## Time limit
+
+Turn on **Time limit** to switch the profile off automatically. It starts at one hour. Choose a preset (**15 min**, **1 hour**, **4 hours**, or **8 hours**) to count from now, or pick an exact date and time.
+
+SurfHeader shows when the profile turns off and how long is left. Once the time passes, the profile stops applying until you pick a new time or turn **Time limit** off.

@@ -29,7 +29,7 @@ The **selected** profile always applies. To keep another profile applying while 
 
 When the selected profile and an always-on profile change the same header, the selected profile wins.
 
-A profile's filters can still stop it from applying, for example to limit it to certain URLs or tabs, or to turn it off after a set time. Filters are set on the profile's **Filters** tab.
+A profile's filters can still stop it from applying, for example to limit it to certain URLs or tabs, or to turn it off after a set time. See [Filters](/surfheader/guides/filters/).
 
 ## Delete a profile
 
