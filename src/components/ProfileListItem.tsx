@@ -3,10 +3,17 @@ import type { Profile } from '@/lib/profiles/types';
 export interface ProfileListItemProps {
   profile: Profile;
   selected: boolean;
+  /** Why the profile applies nowhere right now, shown as a warning. */
+  inactiveReason?: string | null;
   onSelect: () => void;
 }
 
-export default function ProfileListItem({ profile, selected, onSelect }: ProfileListItemProps) {
+export default function ProfileListItem({
+  profile,
+  selected,
+  inactiveReason,
+  onSelect,
+}: ProfileListItemProps) {
   return (
     <button
       type="button"
@@ -28,9 +35,13 @@ export default function ProfileListItem({ profile, selected, onSelect }: Profile
       </span>
       <span className="min-w-0 flex-1">
         <span className="block truncate font-medium">{profile.name || 'Untitled'}</span>
-        {profile.alwaysOn && (
-          <span className="block text-[10px] uppercase tracking-wide text-slate-500 dark:text-slate-400">
-            Always on
+        {(profile.alwaysOn || inactiveReason) && (
+          <span className="block truncate text-[10px] uppercase tracking-wide text-slate-500 dark:text-slate-400">
+            {profile.alwaysOn && 'Always on'}
+            {profile.alwaysOn && inactiveReason && ' · '}
+            {inactiveReason && (
+              <span className="text-amber-700 dark:text-amber-400">{inactiveReason}</span>
+            )}
           </span>
         )}
       </span>
