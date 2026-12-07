@@ -35,6 +35,11 @@ When the selected profile and an always-on profile change the same header or red
 
 A profile's filters can still stop it from applying, for example to limit it to certain URLs or tabs, or to turn it off after a set time. See [Filters](/surfheader/guides/filters/).
 
+The sidebar warns when a profile's filters stop it from applying anywhere:
+
+- **Expired**: its [time limit](/surfheader/guides/filters/#time-limit) has passed.
+- **No tabs**: it's [limited to tabs](/surfheader/guides/filters/#tabs), but none are left, for example because they were closed.
+
 ## Delete a profile
 
 Choose the **×** icon next to the **Always on** switch, then confirm with **Delete**. You can't delete your last profile.

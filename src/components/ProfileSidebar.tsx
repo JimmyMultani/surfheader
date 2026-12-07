@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react';
+import { useNow } from '@/hooks/useNow';
+import { getInactiveReason } from '@/lib/profiles/status';
 import type { Profile } from '@/lib/profiles/types';
 import ProfileListItem from './ProfileListItem';
 
@@ -18,6 +20,12 @@ export default function ProfileSidebar({
   onAdd,
   footer,
 }: ProfileSidebarProps) {
+  // Tick only while a time limit could run out, so "Expired" appears on time.
+  const now = useNow(
+    15_000,
+    profiles.some((p) => p.activeUntil !== null),
+  );
+
   return (
     <nav
       aria-label="Profiles"
@@ -32,6 +40,7 @@ export default function ProfileSidebar({
             <ProfileListItem
               profile={profile}
               selected={profile.id === selectedProfileId}
+              inactiveReason={getInactiveReason(profile, now)}
               onSelect={() => onSelect(profile.id)}
             />
           </li>
