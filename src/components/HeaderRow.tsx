@@ -27,9 +27,6 @@ export interface HeaderRowProps {
   onRemove: () => void;
 }
 
-/** Width of an empty or short header name field, in characters. */
-const NAME_MIN_CHARS = 18;
-
 const fieldBaseClass =
   'rounded-md border border-transparent bg-transparent px-2 py-1 font-mono text-[13px] outline-none placeholder:font-sans placeholder:text-slate-400 hover:border-slate-200 focus:border-sky-500 focus:bg-white focus:ring-2 focus:ring-sky-500/30 aria-invalid:border-red-400 aria-invalid:ring-red-500/30 dark:hover:border-slate-700 dark:focus:bg-slate-900 dark:placeholder:text-slate-500';
 const fieldClass = `${fieldBaseClass} min-w-0`;
@@ -109,14 +106,8 @@ export default function HeaderRow({
           }
           spellCheck={false}
           autoFocus={autoFocus}
-          // Sized to the name so long ones like Access-Control-Allow-Origin stay readable. The font
-          // is monospace, so `ch` tracks the text; one spare character absorbs rounding, plus
-          // padding and border. It shrinks before the value goes below its minimum width.
-          // Dynamic, so it can't be a static class.
-          style={{
-            width: `calc(${Math.max(rule.name.length + 1, NAME_MIN_CHARS)}ch + 1rem + 2px)`,
-          }}
-          className={fieldClass}
+          // The list sets one width for every row's name, so the columns line up.
+          className={`${fieldClass} w-(--header-name-width)`}
         />
         <input
           aria-label="Header value"
