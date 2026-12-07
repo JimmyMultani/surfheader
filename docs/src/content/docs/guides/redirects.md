@@ -1,0 +1,47 @@
+---
+title: Redirects
+description: Send requests for one URL to another, such as pointing a production API at a local server.
+sidebar:
+  order: 3
+---
+
+A redirect sends requests for one URL somewhere else. For example, you can point a page's API calls at a server on your machine without changing the page. Open a profile's **Redirects** tab to set them up. The number next to the tab counts the redirects in use.
+
+## Add a redirect
+
+1. Select a profile and open **Redirects**.
+2. Choose **+ Add redirect**.
+3. In the first box, enter the URL to redirect from.
+4. In the second box, enter the URL to redirect to.
+
+Use the switch at the start of a row to turn a redirect off without deleting it, or choose the **×** to delete it.
+
+## Prefix redirects
+
+By default, a redirect matches every URL that **starts with** the first box and keeps the rest of the URL. With `https://api.example.com` → `http://localhost:3000`:
+
+| Request                                 | Goes to                               |
+| --------------------------------------- | ------------------------------------- |
+| `https://api.example.com/v1/users`      | `http://localhost:3000/v1/users`      |
+| `https://api.example.com/search?q=surf` | `http://localhost:3000/search?q=surf` |
+
+Both URLs need a scheme, such as `https://`. SurfHeader warns you if the target starts with the source, since that would redirect in a loop.
+
+## Regex redirects
+
+For more control, choose the **.\*** button on a row to use a regular expression instead of a prefix. The regex is matched against the whole URL, and the target can insert captured groups with `$1` to `$9`. With `^https://(\w+)\.example\.com/(.*)` → `http://localhost:3000/$1/$2`:
+
+| Request                            | Goes to                              |
+| ---------------------------------- | ------------------------------------ |
+| `https://api.example.com/v1/users` | `http://localhost:3000/api/v1/users` |
+| `https://cdn.example.com/app.js`   | `http://localhost:3000/cdn/app.js`   |
+
+Lookarounds and backreferences aren't supported. SurfHeader doesn't check regex redirects for loops, so make sure the target doesn't match the regex again.
+
+## Redirects and filters
+
+Redirects follow the profile's [request types](/surfheader/guides/filters/#request-types), [tabs](/surfheader/guides/filters/#tabs), [time limit](/surfheader/guides/filters/#time-limit), and [exclude regexes](/surfheader/guides/filters/#never-apply-to-exclude-regexes). Include patterns don't apply, since each redirect already says which URLs it matches.
+
+The redirected request still gets the profile's header changes.
+
+Redirects count toward the number on the toolbar badge.

@@ -2,7 +2,7 @@
 title: Import and export
 description: Back up your profiles, move them to another browser, or bring them over from ModHeader.
 sidebar:
-  order: 4
+  order: 5
 ---
 
 Import and export live in **Settings**. Choose the **Settings** icon at the bottom of the profile sidebar to open them.
@@ -14,7 +14,7 @@ Under **Export profiles**, choose:
 - **Copy JSON** to copy every profile to the clipboard.
 - **Download .json** to save them as `surfheader-profiles-<date>.json`.
 
-The export includes every profile's settings, headers, and filters. Tab filters are kept, but their tabs aren't, because tabs only exist in the browser session they came from. After importing, choose the tabs again.
+The export includes every profile's settings, headers, redirects, and filters. Tab filters are kept, but their tabs aren't, because tabs only exist in the browser session they came from. After importing, choose the tabs again.
 
 ## Import profiles
 
@@ -58,13 +58,19 @@ Exclude filters stay regular expressions. In SurfHeader, a matching URL also [sk
 
 A tab filter is kept, but its tabs need choosing again, since they came from another browser session. Until you add tabs, the profile doesn't apply anywhere.
 
+### URL redirects
+
+ModHeader URL replacements import as [regex redirects](/surfheader/guides/redirects/#regex-redirects), with `$1`-style groups kept. In ModHeader they only applied to page loads, but SurfHeader redirects every request type by default. To match the old behavior, limit the profile to **Pages** under [request types](/surfheader/guides/filters/#request-types). That limits the profile's header changes to page loads too.
+
+### CSP changes
+
+ModHeader changed single CSP directives, but browsers only let extensions replace a whole header. SurfHeader combines a profile's directives into one `Content-Security-Policy` response header row that replaces the page's entire policy. Check that it still allows what the page needs. See [Presets for response headers](/surfheader/guides/headers/#presets-for-response-headers) for other ways to handle CSP.
+
 ### Not supported yet
 
 These are skipped, and listed after the import:
 
 - Cookie and `Set-Cookie` modifications
-- CSP modifications
-- URL redirects
 - Tab group and window filters
 - Request-method restrictions on URL filters
 - Filters saved in an old ModHeader format
