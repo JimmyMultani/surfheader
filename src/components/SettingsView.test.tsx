@@ -123,7 +123,11 @@ describe('SettingsView', () => {
     const { user } = setup();
     const exportSection = screen.getByRole('region', { name: 'Export profiles' });
 
-    expect(within(exportSection).getByText(/Exports all 1 profile,/)).toBeTruthy();
+    expect(
+      within(exportSection).getByText(
+        /Exports all 1 profile with their headers, redirects, and filters/,
+      ),
+    ).toBeTruthy();
     await user.click(within(exportSection).getByRole('button', { name: 'Copy JSON' }));
 
     const exported = JSON.parse(await navigator.clipboard.readText());
