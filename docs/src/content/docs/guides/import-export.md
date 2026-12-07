@@ -1,0 +1,70 @@
+---
+title: Import and export
+description: Back up your profiles, move them to another browser, or bring them over from ModHeader.
+sidebar:
+  order: 4
+---
+
+Import and export live in **Settings**. Choose the **Settings** icon at the bottom of the profile sidebar to open them.
+
+## Export your profiles
+
+Under **Export profiles**, choose:
+
+- **Copy JSON** to copy every profile to the clipboard.
+- **Download .json** to save them as `surfheader-profiles-<date>.json`.
+
+The export includes every profile's settings, headers, and filters. Tab filters are kept, but their tabs aren't, because tabs only exist in the browser session they came from. After importing, choose the tabs again.
+
+## Import profiles
+
+1. Under **Import profiles**, paste a SurfHeader or ModHeader export into the box. You can also choose **Choose a file…** to load a `.json` file.
+2. Choose **Import**.
+
+Imported profiles are added alongside your existing ones. Nothing is replaced or merged, so importing the same file twice gives you two copies.
+
+The first imported profile becomes the selected profile, so its headers start applying right away. Select another profile, or [pause SurfHeader](/surfheader/guides/profiles/#pause-everything), if you want to review it first.
+
+:::tip
+In Firefox, the toolbar popup closes when a file picker opens. Paste the JSON instead, or choose the **Open in tab** icon first and load the file from the full-page view.
+:::
+
+If something in the file can't be imported, SurfHeader still imports the rest and lists what it skipped under **Some things couldn't be imported**.
+
+## Move from ModHeader
+
+SurfHeader reads profiles exported from the ModHeader extension. Export your profiles from ModHeader as JSON, then [import them](#import-profiles) as above.
+
+Most settings carry over directly: profile names, badge text, colors, always on, request and response headers (including append and empty-value settings), request types, and time limits. A few things work differently:
+
+### Include filters
+
+ModHeader include filters are regular expressions, but SurfHeader include patterns use [wildcards](/surfheader/guides/filters/#only-apply-to-include-patterns). SurfHeader converts the common shapes:
+
+| ModHeader regex                          | SurfHeader pattern       |
+| ---------------------------------------- | ------------------------ |
+| `.*`, `.+`, `[^/]*`, `\d+`, and similar  | `*`                      |
+| `https?`                                 | `http*`                  |
+| `^` and `$`                              | `\|` at the start or end |
+| `\.`, `\/`, and other escaped characters | The character itself     |
+
+An unescaped `.` is treated as a literal dot, since that's almost always what it means in a URL. Filters with groups, alternation (`|`), character classes, or quantifiers can't be converted safely, so they're skipped and listed after the import. Recreate them as one or more include patterns.
+
+### Exclude filters
+
+Exclude filters stay regular expressions. In SurfHeader, a matching URL also [skips lower-priority profiles](/surfheader/guides/filters/#never-apply-to-exclude-regexes), so check exclusions on profiles you use alongside others.
+
+### Tab filters
+
+A tab filter is kept, but its tabs need choosing again, since they came from another browser session. Until you add tabs, the profile doesn't apply anywhere.
+
+### Not supported yet
+
+These are skipped, and listed after the import:
+
+- Cookie and `Set-Cookie` modifications
+- CSP modifications
+- URL redirects
+- Tab group and window filters
+- Request-method restrictions on URL filters
+- Filters saved in an old ModHeader format
