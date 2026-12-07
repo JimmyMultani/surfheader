@@ -17,6 +17,21 @@ updates:
     assignees: [JimmyMultani]
     open-pull-requests-limit: 5
 
+  - package-ecosystem: npm
+    directory: /docs
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      docs:
+        patterns: ['*']
+    commit-message:
+      prefix: chore
+    labels: [chore]
+    assignees: [JimmyMultani]
+    open-pull-requests-limit: 5
+
   - package-ecosystem: github-actions
     directory: /
     schedule:

@@ -1,0 +1,34 @@
+---
+title: SurfHeader
+description: Modify HTTP request and response headers for local development.
+template: splash
+hero:
+  tagline: Modify HTTP request and response headers for local development, in Firefox and Chrome.
+  image:
+    file: ../../assets/logo.svg
+  actions:
+    - text: Install
+      link: /surfheader/getting-started/install/
+      icon: right-arrow
+    - text: View on GitHub
+      link: https://github.com/surfheader/surfheader
+      icon: external
+      variant: minimal
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components';
+
+<CardGrid>
+  <Card title="Profiles" icon="list-format">
+    Group header changes into profiles and switch between them from the toolbar.
+  </Card>
+  <Card title="Filters" icon="setting">
+    Limit a profile to specific URLs, resource types, tabs, or a time window.
+  </Card>
+  <Card title="Private by design" icon="approve-check">
+    No accounts, sync, or telemetry. The extension makes no network requests of its own.
+  </Card>
+  <Card title="Import from ModHeader" icon="document">
+    Bring existing ModHeader profiles across with a JSON export.
+  </Card>
+</CardGrid>
