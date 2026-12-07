@@ -97,15 +97,40 @@ describe('popup', () => {
     const lastProfileDelete = screen.getByRole('button', { name: "Can't delete the last profile" });
     expect(lastProfileDelete.getAttribute('aria-disabled')).toBe('true');
     await user.click(lastProfileDelete);
-    expect(screen.queryByText('Delete profile?')).toBeNull();
+    expect(screen.queryByRole('group', { name: 'Confirm delete' })).toBeNull();
 
     await user.click(screen.getByRole('button', { name: '+ New profile' }));
     await user.click(screen.getByRole('button', { name: 'Delete profile' }));
-    expect(screen.getByText('Delete profile?')).toBeTruthy();
-    await user.click(screen.getByRole('button', { name: 'Delete' }));
+    const confirm = screen.getByRole('group', { name: 'Confirm delete' });
+    expect(confirm.textContent).toContain('Delete Profile 2?');
+    // The confirmation replaces the color and always-on row while it's open.
+    expect(screen.queryByRole('switch', { name: 'Always on' })).toBeNull();
+    expect(document.activeElement).toBe(within(confirm).getByRole('button', { name: 'Cancel' }));
+    await user.click(within(confirm).getByRole('button', { name: 'Delete' }));
 
     expect(profileButtons()).toHaveLength(1);
     expect(screen.getByLabelText('Name')).toHaveProperty('value', 'Profile 1');
+  });
+
+  it('cancels a delete with Escape and returns focus to the delete button', async () => {
+    const user = await renderApp();
+    await user.click(screen.getByRole('button', { name: '+ New profile' }));
+    await user.click(screen.getByRole('button', { name: 'Delete profile' }));
+    await user.keyboard('{Escape}');
+
+    expect(screen.queryByRole('group', { name: 'Confirm delete' })).toBeNull();
+    expect(profileButtons()).toHaveLength(2);
+    await waitFor(() =>
+      expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Delete profile' })),
+    );
+  });
+
+  it('drops a pending delete when switching profiles', async () => {
+    const user = await renderApp();
+    await user.click(screen.getByRole('button', { name: '+ New profile' }));
+    await user.click(screen.getByRole('button', { name: 'Delete profile' }));
+    await user.click(profileButtons()[0]!);
+    expect(screen.queryByRole('group', { name: 'Confirm delete' })).toBeNull();
   });
 
   it('toggles always-on and color', async () => {

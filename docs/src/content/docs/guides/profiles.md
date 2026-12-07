@@ -50,7 +50,7 @@ Choose the **Duplicate profile** icon (two overlapping squares) next to the **Al
 
 ## Delete a profile
 
-Choose the **×** icon next to the **Always on** switch, then confirm with **Delete**. You can't delete your last profile.
+Choose the **×** icon next to the **Always on** switch, then confirm with **Delete**. Choose **Cancel** or press <kbd>Esc</kbd> to keep the profile. You can't delete your last profile.
 
 ## Pause everything
 

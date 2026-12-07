@@ -1,8 +1,9 @@
-import { Copy } from 'lucide-react';
+import { Copy, X } from 'lucide-react';
+import { useRef, useState } from 'react';
 import type { ProfilePatch } from '@/lib/profiles/operations';
 import type { Profile } from '@/lib/profiles/types';
 import ColorPicker from './ColorPicker';
-import DeleteProfileButton from './DeleteProfileButton';
+import DeleteProfileConfirm from './DeleteProfileConfirm';
 import IconButton from './IconButton';
 import Switch from './Switch';
 
@@ -24,6 +25,17 @@ export default function ProfileSettings({
   onDuplicate,
   onDelete,
 }: ProfileSettingsProps) {
+  // Keyed by profile, so switching profiles drops a pending confirmation.
+  const [confirmingId, setConfirmingId] = useState<string | null>(null);
+  const deleteRef = useRef<HTMLButtonElement>(null);
+  const confirming = confirmingId === profile.id;
+
+  const cancel = () => {
+    setConfirmingId(null);
+    // Return focus to the button that opened the confirmation once it's back.
+    requestAnimationFrame(() => deleteRef.current?.focus());
+  };
+
   return (
     <section
       aria-label="Profile settings"
@@ -49,25 +61,44 @@ export default function ProfileSettings({
           />
         </label>
       </div>
-      <div className="flex items-center justify-between gap-3">
-        <ColorPicker value={profile.color} onChange={(color) => onChange({ color })} />
-        <div className="flex items-center gap-3">
-          <label className="flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-300">
-            <Switch
-              checked={profile.alwaysOn}
-              onChange={(alwaysOn) => onChange({ alwaysOn })}
-              label="Always on"
-            />
-            Always on
-          </label>
-          <div className="flex items-center gap-0.5">
-            <IconButton label="Duplicate profile" onClick={onDuplicate}>
-              <Copy aria-hidden size={15} />
-            </IconButton>
-            <DeleteProfileButton key={profile.id} disabled={!canDelete} onConfirm={onDelete} />
+      {confirming ? (
+        <DeleteProfileConfirm
+          name={profile.name}
+          onCancel={cancel}
+          onConfirm={() => {
+            setConfirmingId(null);
+            onDelete();
+          }}
+        />
+      ) : (
+        <div className="flex items-center justify-between gap-3">
+          <ColorPicker value={profile.color} onChange={(color) => onChange({ color })} />
+          <div className="flex items-center gap-3">
+            <label className="flex items-center gap-2 text-xs font-medium whitespace-nowrap text-slate-600 dark:text-slate-300">
+              <Switch
+                checked={profile.alwaysOn}
+                onChange={(alwaysOn) => onChange({ alwaysOn })}
+                label="Always on"
+              />
+              Always on
+            </label>
+            <div className="flex items-center gap-0.5">
+              <IconButton label="Duplicate profile" onClick={onDuplicate}>
+                <Copy aria-hidden size={15} />
+              </IconButton>
+              <IconButton
+                ref={deleteRef}
+                label={canDelete ? 'Delete profile' : "Can't delete the last profile"}
+                disabled={!canDelete}
+                onClick={() => setConfirmingId(profile.id)}
+                className="hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-500/10 dark:hover:text-red-400"
+              >
+                <X aria-hidden size={16} />
+              </IconButton>
+            </div>
           </div>
         </div>
-      </div>
+      )}
     </section>
   );
 }
