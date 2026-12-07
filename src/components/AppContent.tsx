@@ -10,6 +10,7 @@ import {
   addProfile,
   appendProfiles,
   getSelectedProfile,
+  duplicateProfile,
   removeProfile,
   selectProfile,
   togglePaused,
@@ -109,6 +110,7 @@ export default function AppContent({ permissions, tabs, sidebarActions }: AppCon
               profile={selected}
               canDelete={state.profiles.length > 1}
               onChange={(patch) => update((s) => updateProfile(s, selected.id, patch))}
+              onDuplicate={() => update((s) => duplicateProfile(s, selected.id))}
               onDelete={() => update((s) => removeProfile(s, selected.id))}
             />
             <ProfileTabs

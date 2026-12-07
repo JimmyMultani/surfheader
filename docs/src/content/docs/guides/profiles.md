@@ -40,6 +40,10 @@ The sidebar warns when a profile's filters stop it from applying anywhere:
 - **Expired**: its [time limit](/surfheader/guides/filters/#time-limit) has passed.
 - **No tabs**: it's [limited to tabs](/surfheader/guides/filters/#tabs), but none are left, for example because they were closed.
 
+## Duplicate a profile
+
+Choose the **Duplicate profile** icon (two overlapping squares) next to the **Always on** switch. The copy appears below the original, named after it with **copy** added, and is selected so you can change it. It has the same headers, cookies, redirects, and filters, but **Always on** starts off so the two don't both apply.
+
 ## Delete a profile
 
 Choose the **×** icon next to the **Always on** switch, then confirm with **Delete**. You can't delete your last profile.

@@ -1,4 +1,4 @@
-import { createProfile } from './factories';
+import { createId, createProfile } from './factories';
 import type { AppState, Profile } from './types';
 
 export type ProfilePatch = Partial<Omit<Profile, 'id'>>;
@@ -26,6 +26,37 @@ export function updateProfileList<K extends ProfileListKey>(
 export function addProfile(state: AppState): AppState {
   const profile = createProfile(state.profiles.length);
   return { ...state, profiles: [...state.profiles, profile], selectedProfileId: profile.id };
+}
+
+/**
+ * Inserts a copy of a profile right after it and selects the copy. Every row
+ * gets a new id. The copy isn't always on, so it doesn't apply twice alongside
+ * the original.
+ */
+export function duplicateProfile(state: AppState, id: string): AppState {
+  const index = state.profiles.findIndex((p) => p.id === id);
+  if (index === -1) return state;
+
+  const original = state.profiles[index]!;
+  const fresh = <T extends { id: string }>(rows: T[]) =>
+    rows.map((r) => ({ ...r, id: createId() }));
+  const copy: Profile = {
+    ...original,
+    id: createId(),
+    name: `${original.name || 'Untitled'} copy`,
+    alwaysOn: false,
+    requestHeaders: fresh(original.requestHeaders),
+    responseHeaders: fresh(original.responseHeaders),
+    cookies: fresh(original.cookies),
+    urlFilters: fresh(original.urlFilters),
+    redirects: fresh(original.redirects),
+    resourceTypes: [...original.resourceTypes],
+    tabIds: original.tabIds && [...original.tabIds],
+  };
+
+  const profiles = [...state.profiles];
+  profiles.splice(index + 1, 0, copy);
+  return { ...state, profiles, selectedProfileId: copy.id };
 }
 
 /** Appends imported profiles after the existing ones and selects the first imported one. */

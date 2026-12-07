@@ -64,6 +64,23 @@ describe('popup', () => {
     );
   });
 
+  it('duplicates the selected profile and persists the copy', async () => {
+    const user = await renderApp();
+    await user.click(screen.getByRole('button', { name: 'Duplicate profile' }));
+
+    expect(profileButtons().map((b) => b.textContent)).toEqual([
+      expect.stringContaining('Profile 1'),
+      expect.stringContaining('Profile 1 copy'),
+    ]);
+    expect((screen.getByLabelText('Name') as HTMLInputElement).value).toBe('Profile 1 copy');
+    await waitFor(async () =>
+      expect((await appState.getValue()).profiles.map((p) => p.name)).toEqual([
+        'Profile 1',
+        'Profile 1 copy',
+      ]),
+    );
+  });
+
   it('switches between profiles', async () => {
     const user = await renderApp();
     await user.click(screen.getByRole('button', { name: '+ New profile' }));
