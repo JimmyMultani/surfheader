@@ -13,6 +13,8 @@ A profile can add cookies to the requests it matches, for example to sign in as 
 2. Choose **+ Add cookie**.
 3. Enter the cookie's name and value.
 
+![Cookies tab with a session cookie, a feature flag, and a turned-off cookie](../../../assets/screenshots/cookies.png)
+
 The change applies as soon as you type. Use the switch at the start of a row to turn a cookie off without deleting it, or **✕** to remove it.
 
 Cookies follow the profile's [filters](/surfheader/guides/filters/), so they're only added to requests for the URLs, request types, and tabs you've chosen, and stop when a time limit runs out.

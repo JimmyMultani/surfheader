@@ -23,8 +23,8 @@ export interface ProfileTabsProps {
 }
 
 const TABS: { key: ProfileListKey; label: string }[] = [
-  { key: 'requestHeaders', label: 'Request headers' },
-  { key: 'responseHeaders', label: 'Response headers' },
+  { key: 'requestHeaders', label: 'Request' },
+  { key: 'responseHeaders', label: 'Response' },
   { key: 'cookies', label: 'Cookies' },
   { key: 'redirects', label: 'Redirects' },
   { key: 'urlFilters', label: 'Filters' },
@@ -54,7 +54,7 @@ export default function ProfileTabs({ profile, openTabs, onEditList, onChange }:
       <div
         role="tablist"
         aria-label="Profile sections"
-        className="flex gap-4 border-b border-slate-200 px-4 dark:border-slate-800"
+        className="flex gap-3 border-b border-slate-200 px-4 dark:border-slate-800"
       >
         {TABS.map((tab) => {
           const selected = tab.key === activeKey;
@@ -68,7 +68,7 @@ export default function ProfileTabs({ profile, openTabs, onEditList, onChange }:
               aria-selected={selected}
               aria-controls={`${tab.key}-panel`}
               onClick={() => setActiveKey(tab.key)}
-              className={`-mb-px border-b-2 py-2 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-sky-500 ${
+              className={`-mb-px border-b-2 py-2 text-xs whitespace-nowrap font-medium transition-colors focus-visible:outline-2 focus-visible:outline-sky-500 ${
                 selected
                   ? 'border-sky-500 text-slate-900 dark:text-slate-100'
                   : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
