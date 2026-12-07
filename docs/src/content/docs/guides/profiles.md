@@ -1,0 +1,61 @@
+---
+title: Profiles
+description: Group header changes into profiles, switch between them, and pause SurfHeader.
+sidebar:
+  order: 1
+---
+
+A profile is a named set of header changes and filters. You might keep one profile for a staging API key, another for testing CORS, and switch between them from the toolbar.
+
+## Open SurfHeader
+
+Click the SurfHeader icon in the toolbar, or press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>H</kbd> (<kbd>Command</kbd>+<kbd>Shift</kbd>+<kbd>H</kbd> on macOS). Your profiles are listed on the left, and the selected profile's settings and headers are on the right.
+
+For more room, choose the **Open in tab** icon at the bottom of the sidebar to open the same view in a full browser tab.
+
+## Create and select profiles
+
+Choose **+ New profile** at the bottom of the sidebar. New profiles are numbered (**Profile 2**, **Profile 3**, and so on) and get the next accent color. Select a profile in the sidebar to edit it and make it the active profile.
+
+Each profile has:
+
+- **Name**: shown in the sidebar and the toolbar tooltip.
+- **Badge**: up to three characters shown on the profile's sidebar icon.
+- **Color**: used for the sidebar icon and the toolbar badge while the profile is selected.
+
+## Which profiles apply
+
+The **selected** profile always applies. To keep another profile applying while you work in a different one, turn on its **Always on** switch. Always-on profiles are marked **Always on** in the sidebar.
+
+When the selected profile and an always-on profile change the same header, the selected profile wins.
+
+A profile's filters can still stop it from applying, for example to limit it to certain URLs or tabs, or to turn it off after a set time. Filters are set on the profile's **Filters** tab.
+
+## Delete a profile
+
+Choose the **×** icon next to the **Always on** switch, then confirm with **Delete**. You can't delete your last profile.
+
+## Pause everything
+
+To stop all header changes without changing your profiles, do any of the following:
+
+- Choose the **Active** button at the top of SurfHeader so it switches to **Paused**.
+- Press <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd> (<kbd>Option</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd> on macOS).
+- Right-click the toolbar icon and check **Pause header changes**.
+
+Do the same again to resume.
+
+## Read the toolbar badge
+
+| Badge        | Meaning                                                                                                                                   |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| A number     | How many header changes are active across all applying profiles, in the selected profile's color. Hover the icon to see the profile name. |
+| Blank        | SurfHeader is running, but no header changes are active.                                                                                  |
+| **off**      | SurfHeader is paused.                                                                                                                     |
+| Orange **!** | SurfHeader needs site access. See [Grant site access](/surfheader/getting-started/install/#grant-site-access).                            |
+| Red **!**    | Header changes couldn't be applied. Hover the icon for the error.                                                                         |
+
+## Change keyboard shortcuts
+
+- **Firefox:** open `about:addons`, choose the gear icon, then **Manage Extension Shortcuts**.
+- **Chrome:** open `chrome://extensions/shortcuts`.

@@ -21,3 +21,14 @@ SurfHeader needs Firefox 140 or later (142 or later on Android).
 3. Choose **Load unpacked** and select the unzipped folder.
 
 Chrome doesn't update unpacked extensions, so repeat these steps to upgrade.
+
+## Grant site access
+
+Header changes only apply once the browser lets SurfHeader act on websites. If it hasn't been granted yet, SurfHeader shows a **SurfHeader needs access to websites** banner and the toolbar badge shows an orange **!**. Choose **Grant access** and accept the browser's prompt.
+
+SurfHeader only uses this access to change headers. It never reads page content or your traffic.
+
+## Next steps
+
+- [Create a profile](/surfheader/guides/profiles/) to group your header changes.
+- [Edit request and response headers](/surfheader/guides/headers/) in that profile.
