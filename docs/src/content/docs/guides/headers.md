@@ -41,6 +41,7 @@ The **Response** tab has a **Presets** menu next to **+ Add response header**. A
 - **Remove CSP** removes `Content-Security-Policy` and `Content-Security-Policy-Report-Only`, so the page can load and run scripts, styles, and other resources from anywhere.
 - **Replace CSP** adds a `Content-Security-Policy` row that allows everything. Edit its value to write your own policy.
 - **Allow framing** removes `X-Frame-Options` and `Content-Security-Policy`, so other sites can show the page in a frame.
+- **Allow CORS** sets `Access-Control-Allow-Origin`, `Access-Control-Allow-Methods`, `Access-Control-Allow-Headers`, and `Access-Control-Expose-Headers` to `*`, so any site's scripts can call the server and read its responses. Browsers don't accept `*` for requests that send cookies or other credentials. For those, change `Access-Control-Allow-Origin` to the calling site's origin, such as `http://localhost:3000`, and add `Access-Control-Allow-Credentials: true`.
 
 Rows that are already in the list aren't added again. Once all of a preset's rows are in the list and turned on, the menu marks it **Added**.
 

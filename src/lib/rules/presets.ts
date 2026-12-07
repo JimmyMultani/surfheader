@@ -45,6 +45,17 @@ export const RESPONSE_HEADER_PRESETS: HeaderPreset[] = [
       { name: CSP, value: '' },
     ],
   },
+  {
+    id: 'allow-cors',
+    label: 'Allow CORS',
+    description: 'Let any site read responses, with any method and headers (not with credentials).',
+    headers: [
+      { name: 'Access-Control-Allow-Origin', value: '*' },
+      { name: 'Access-Control-Allow-Methods', value: '*' },
+      { name: 'Access-Control-Allow-Headers', value: '*' },
+      { name: 'Access-Control-Expose-Headers', value: '*' },
+    ],
+  },
 ];
 
 function hasRow(rules: HeaderRule[], header: HeaderPreset['headers'][number]): boolean {

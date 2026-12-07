@@ -51,3 +51,14 @@ describe('isPresetApplied', () => {
     expect(isPresetApplied(rules, preset('remove-csp'))).toBe(false);
   });
 });
+
+describe('allow-cors preset', () => {
+  it('sets wildcard CORS headers', () => {
+    expect(compileHeaders(applyPreset([], preset('allow-cors')), 'response')).toEqual([
+      { header: 'Access-Control-Allow-Origin', operation: 'set', value: '*' },
+      { header: 'Access-Control-Allow-Methods', operation: 'set', value: '*' },
+      { header: 'Access-Control-Allow-Headers', operation: 'set', value: '*' },
+      { header: 'Access-Control-Expose-Headers', operation: 'set', value: '*' },
+    ]);
+  });
+});
