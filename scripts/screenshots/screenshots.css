@@ -1,0 +1,12 @@
+@import '../../src/assets/tailwind.css';
+
+/* This page's Vite root is this folder, so point Tailwind at the extension's components too. */
+@source '../../src';
+
+/* Screenshots should show final states. Transitions also stall in a backgrounded browser window. */
+*,
+*::before,
+*::after {
+  transition: none !important;
+  animation: none !important;
+}

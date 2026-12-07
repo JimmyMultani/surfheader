@@ -7,6 +7,8 @@ sidebar:
 
 Import and export live in **Settings**. Choose the **Settings** icon at the bottom of the profile sidebar to open them.
 
+![Settings with appearance, import, and export sections](../../../assets/screenshots/settings.png)
+
 ## Export your profiles
 
 Under **Export profiles**, choose:

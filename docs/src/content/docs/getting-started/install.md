@@ -26,6 +26,8 @@ Chrome doesn't update unpacked extensions, so repeat these steps to upgrade.
 
 Header changes only apply once the browser lets SurfHeader act on websites. If it hasn't been granted yet, SurfHeader shows a **SurfHeader needs access to websites** banner and the toolbar badge shows an orange **!**. Choose **Grant access** and accept the browser's prompt.
 
+![The site access banner at the top of SurfHeader, with a Grant access button](../../../assets/screenshots/site-access.png)
+
 SurfHeader only uses this access to change headers. It never reads page content or your traffic.
 
 ## Next steps
