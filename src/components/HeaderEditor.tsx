@@ -1,18 +1,7 @@
-import {
-  DndContext,
-  KeyboardSensor,
-  PointerSensor,
-  closestCenter,
-  useSensor,
-  useSensors,
-  type DragEndEvent,
-} from '@dnd-kit/core';
-import {
-  SortableContext,
-  sortableKeyboardCoordinates,
-  verticalListSortingStrategy,
-} from '@dnd-kit/sortable';
+import { DndContext, closestCenter, type DragEndEvent } from '@dnd-kit/core';
+import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { useCallback, useState, type CSSProperties, type ReactNode } from 'react';
+import { useSortableSensors } from '@/hooks/useSortableSensors';
 import { createHeaderRule } from '@/lib/profiles/factories';
 import {
   addRow,
@@ -63,11 +52,7 @@ export default function HeaderEditor({ rules, direction, onEdit, actions }: Head
   const [deleted, setDeleted] = useState<DeletedRow | null>(null);
   const dismissUndo = useCallback(() => setDeleted(null), []);
   const suggestionsId = `${direction}-header-suggestions`;
-  const sensors = useSensors(
-    // A small movement threshold keeps clicks on the handle from starting a drag.
-    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
-  );
+  const sensors = useSortableSensors();
 
   const drop = ({ active, over }: DragEndEvent) => {
     if (over) onEdit((list) => reorderRow(list, String(active.id), String(over.id)));

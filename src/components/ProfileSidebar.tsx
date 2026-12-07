@@ -1,19 +1,8 @@
-import {
-  DndContext,
-  KeyboardSensor,
-  PointerSensor,
-  closestCenter,
-  useSensor,
-  useSensors,
-  type DragEndEvent,
-} from '@dnd-kit/core';
-import {
-  SortableContext,
-  sortableKeyboardCoordinates,
-  verticalListSortingStrategy,
-} from '@dnd-kit/sortable';
+import { DndContext, closestCenter, type DragEndEvent } from '@dnd-kit/core';
+import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import type { ReactNode } from 'react';
 import { useNow } from '@/hooks/useNow';
+import { useSortableSensors } from '@/hooks/useSortableSensors';
 import { getInactiveReason } from '@/lib/profiles/status';
 import type { Profile } from '@/lib/profiles/types';
 import ProfileListItem from './ProfileListItem';
@@ -38,11 +27,7 @@ export default function ProfileSidebar({
   onReorder,
   footer,
 }: ProfileSidebarProps) {
-  const sensors = useSensors(
-    // A small movement threshold keeps clicks on the handle from starting a drag.
-    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
-  );
+  const sensors = useSortableSensors();
   const drop = ({ active, over }: DragEndEvent) => {
     if (over && active.id !== over.id) onReorder(String(active.id), String(over.id));
   };
