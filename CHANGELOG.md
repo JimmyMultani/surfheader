@@ -1,5 +1,29 @@
 # Changelog
 
+## [0.3.0](https://github.com/surfheader/surfheader/compare/v0.2.0...v0.3.0) (2026-12-07)
+
+
+### Features
+
+* Add an Allow CORS response header preset ([#44](https://github.com/surfheader/surfheader/issues/44)) ([2981828](https://github.com/surfheader/surfheader/commit/29818283cb1b6386b598be052ca7d45c66be9f2f))
+* Add cookies to matching requests ([#39](https://github.com/surfheader/surfheader/issues/39)) ([75230ee](https://github.com/surfheader/surfheader/commit/75230ee3d28e371f895be867baf784e07b25617e))
+* Add CSP and framing presets for response headers ([#33](https://github.com/surfheader/surfheader/issues/33)) ([ef51ce5](https://github.com/surfheader/surfheader/commit/ef51ce5b464ecbc66a2248aa86388f40f7b32105))
+* Duplicate profiles ([#45](https://github.com/surfheader/surfheader/issues/45)) ([feb0252](https://github.com/surfheader/surfheader/commit/feb0252ec1a6c52278f1574af492acf3c59eb6f6))
+* Flag expired and tabless profiles in the sidebar ([#43](https://github.com/surfheader/surfheader/issues/43)) ([62617fc](https://github.com/surfheader/surfheader/commit/62617fc83bcb0d77d0b6fa0cb8c0d8935bbed423))
+* Limit profiles to chosen request types ([#27](https://github.com/surfheader/surfheader/issues/27)) ([8dbc7d7](https://github.com/surfheader/surfheader/commit/8dbc7d72171215a8393d9e1b0c8dda2dd16fdeba))
+* Limit profiles to chosen tabs ([#29](https://github.com/surfheader/surfheader/issues/29)) ([2e68c2a](https://github.com/surfheader/surfheader/commit/2e68c2a24e17a756bcbe0b16445094824a7df503))
+* Redirect requests from one URL to another ([#31](https://github.com/surfheader/surfheader/issues/31)) ([8d91f29](https://github.com/surfheader/surfheader/commit/8d91f29d9217ba0e62c21966fa7597a025ee09af))
+* Reorder profiles by dragging ([#46](https://github.com/surfheader/surfheader/issues/46)) ([266cecd](https://github.com/surfheader/surfheader/commit/266cecd9f065e850ff62783c7fca1c40c42863ee))
+* Turn profiles off after a set time ([#30](https://github.com/surfheader/surfheader/issues/30)) ([1cbef5f](https://github.com/surfheader/surfheader/commit/1cbef5f4748657669ee3e3cd03376c8bf59ba395))
+
+
+### Fixes
+
+* Mention redirects and filters in the export description ([#41](https://github.com/surfheader/surfheader/issues/41)) ([5c45dbc](https://github.com/surfheader/surfheader/commit/5c45dbc74b4c8b5d97411d9263cf335485796bf6))
+* Serve `updates.json` from GitHub releases instead of Pages ([#32](https://github.com/surfheader/surfheader/issues/32)) ([235f0d3](https://github.com/surfheader/surfheader/commit/235f0d3fbb37ec7be7185cd9a2434d4e4187fc9d))
+* Show the delete confirmation in place of the profile settings row ([#47](https://github.com/surfheader/surfheader/issues/47)) ([21a0f15](https://github.com/surfheader/surfheader/commit/21a0f153e0656485e5f0a66f3cf1eeff34d46682))
+* Size header name fields to fit long names ([#42](https://github.com/surfheader/surfheader/issues/42)) ([f6467c3](https://github.com/surfheader/surfheader/commit/f6467c34eb3adbeaaba79204a42b708495486831))
+
 ## [0.2.0](https://github.com/JimmyMultani/surfheader/compare/v0.1.0...v0.2.0) (2026-12-06)
 
 
