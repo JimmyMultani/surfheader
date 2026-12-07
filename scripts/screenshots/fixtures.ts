@@ -1,0 +1,59 @@
+import {
+  createHeaderRule,
+  createProfile,
+  createRedirectRule,
+  createUrlFilter,
+} from '@/lib/profiles/factories';
+import type { AppState } from '@/lib/profiles/types';
+import type { OpenTabs } from '@/lib/tabs/tabsApi';
+
+/** Demo profiles shown in docs screenshots. */
+export function createDemoState(): AppState {
+  const local = createProfile(0, {
+    name: 'Local API',
+    shortTitle: 'L',
+    requestHeaders: [
+      createHeaderRule({ name: 'Authorization', value: 'Bearer dev-token' }),
+      createHeaderRule({ name: 'X-Debug', value: 'true', comment: 'Verbose server logs' }),
+      createHeaderRule({ name: 'Accept-Language', value: 'fr-CA', append: true }),
+      createHeaderRule({ name: 'Cookie', value: '', enabled: false }),
+    ],
+    responseHeaders: [
+      createHeaderRule({ name: 'Cache-Control', value: 'no-store' }),
+      createHeaderRule({ name: 'X-Frame-Options', value: '', comment: 'Allow framing' }),
+    ],
+    redirects: [
+      createRedirectRule({ from: 'https://api.example.com', to: 'http://localhost:3000' }),
+      createRedirectRule({
+        from: '^https://cdn\\.example\\.com/(.*)',
+        to: 'http://localhost:5173/$1',
+        regex: true,
+      }),
+    ],
+    urlFilters: [
+      createUrlFilter('include', { pattern: '*://localhost:3000/*' }),
+      createUrlFilter('include', { pattern: '||api.example.com^' }),
+      createUrlFilter('exclude', { pattern: '^https://prod\\.' }),
+    ],
+    resourceTypes: ['main_frame', 'xmlhttprequest'],
+    tabIds: [101],
+    activeUntil: Date.now() + 2 * 60 * 60 * 1000,
+  });
+  const staging = createProfile(1, {
+    name: 'Staging',
+    shortTitle: 'S',
+    alwaysOn: true,
+    requestHeaders: [createHeaderRule({ name: 'X-Env', value: 'staging' })],
+  });
+  const cors = createProfile(2, { name: 'CORS testing', shortTitle: 'C' });
+  return { profiles: [local, staging, cors], selectedProfileId: local.id, paused: false };
+}
+
+export const DEMO_TABS: OpenTabs = {
+  activeTabId: 101,
+  tabs: [
+    { id: 101, title: 'Dashboard · localhost:3000' },
+    { id: 102, title: 'API docs' },
+    { id: 103, title: 'Pull request #42' },
+  ],
+};

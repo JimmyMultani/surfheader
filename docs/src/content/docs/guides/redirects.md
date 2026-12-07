@@ -16,6 +16,8 @@ A redirect sends requests for one URL somewhere else. For example, you can point
 
 Use the switch at the start of a row to turn a redirect off without deleting it, or choose the **×** to delete it.
 
+![Redirects tab with a prefix redirect and a regex redirect](../../../assets/screenshots/redirects.png)
+
 ## Prefix redirects
 
 By default, a redirect matches every URL that **starts with** the first box and keeps the rest of the URL. With `https://api.example.com` → `http://localhost:3000`:

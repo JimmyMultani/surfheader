@@ -11,6 +11,8 @@ A profile is a named set of header changes, redirects, and filters. You might ke
 
 Click the SurfHeader icon in the toolbar, or press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>H</kbd> (<kbd>Command</kbd>+<kbd>Shift</kbd>+<kbd>H</kbd> on macOS). Your profiles are listed on the left, and the selected profile's settings and headers are on the right.
 
+![SurfHeader with three profiles in the sidebar and the selected profile's request headers on the right](../../../assets/screenshots/request-headers.png)
+
 For more room, choose the **Open in tab** icon at the bottom of the sidebar to open the same view in a full browser tab.
 
 To switch between light and dark, choose the **Settings** icon at the bottom of the sidebar and pick **System**, **Light**, or **Dark** under **Appearance**. **System** follows your operating system.

@@ -13,6 +13,8 @@ A request has to pass every filter you set. For example, a profile limited to `*
 
 Choose **+ Add include pattern** to limit the profile to matching URLs. With no include patterns, the profile applies to every URL. With several, a URL only needs to match one.
 
+![Filters tab with two include patterns](../../../assets/screenshots/filters-urls.png)
+
 Patterns can match anywhere in the URL, and use these special characters:
 
 | Character                | Matches                                                       |
@@ -46,6 +48,8 @@ Redirects follow every filter except include patterns. See [Redirects and filter
 
 ## Request types
 
+![Request types with Pages and Fetch/XHR selected, and the profile limited to one tab](../../../assets/screenshots/filters-types-tabs.png)
+
 Choose request types to limit the profile to them, such as **Pages** for top-level page loads or **Fetch/XHR** for API calls. With none chosen, the profile applies to every type. Choose **Clear** to go back to every type.
 
 The available types are **Pages**, **Frames**, **Fetch/XHR**, **Scripts**, **Stylesheets**, **Images**, **Fonts**, **Media**, **WebSockets**, **Plugins**, **Pings**, **CSP reports**, and **Other**.
@@ -65,6 +69,8 @@ With **Tabs** on and no tabs in the list, the profile doesn't apply anywhere. Tu
 :::
 
 ## Time limit
+
+![Time limit turned on, with presets and a date and time picker](../../../assets/screenshots/filters-tabs-time.png)
 
 Turn on **Time limit** to switch the profile off automatically. It starts at one hour. Choose a preset (**15 min**, **1 hour**, **4 hours**, or **8 hours**) to count from now, or pick an exact date and time.
 
