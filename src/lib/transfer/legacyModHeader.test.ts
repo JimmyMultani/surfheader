@@ -65,6 +65,10 @@ describe('convertLegacyModHeader', () => {
     ]);
   });
 
+  it('maps cookies', () => {
+    expect(profile!.cookies).toMatchObject([{ enabled: true, name: 'session', value: 'x' }]);
+  });
+
   it('converts include regexes to wildcards and keeps excludes as regexes', () => {
     expect(profile!.urlFilters).toMatchObject([
       { type: 'include', pattern: '*://localhost:3000/*', enabled: true },
@@ -74,7 +78,7 @@ describe('convertLegacyModHeader', () => {
 
   it('reports what it could not carry over', () => {
     expect(warnings).toEqual([
-      '"Local dev": skipped 1 cookie modification (not supported yet)',
+      '"Local dev": cookies are now added alongside the site\'s own instead of replacing them',
       '"Local dev": skipped include filter "/api/(users|teams)": "(" has no wildcard equivalent',
       '"Local dev": exclude filters now also skip lower-priority profiles',
     ]);
@@ -133,9 +137,9 @@ describe('convertLegacyModHeader edge cases', () => {
   it('pluralizes skipped counts', () => {
     const { warnings } = convertLegacyModHeader({
       title: 'P',
-      cookieHeaders: [{ name: 'a' }, { name: 'b' }],
+      setCookieHeaders: [{ name: 'a' }, { name: 'b' }],
     });
-    expect(warnings).toEqual(['"P": skipped 2 cookie modifications (not supported yet)']);
+    expect(warnings).toEqual(['"P": skipped 2 Set-Cookie modifications (not supported yet)']);
   });
 
   it('notes filters saved in the oldest format', () => {

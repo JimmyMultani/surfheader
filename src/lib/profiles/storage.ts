@@ -8,7 +8,7 @@ import type { AppState } from './types';
  */
 export const appState = storage.defineItem<AppState>('local:appState', {
   init: createDefaultState,
-  version: 5,
+  version: 6,
   migrations: {
     // v2: profiles can be limited to resource types (empty = all).
     2: (state: AppState) => ({
@@ -29,6 +29,11 @@ export const appState = storage.defineItem<AppState>('local:appState', {
     5: (state: AppState) => ({
       ...state,
       profiles: state.profiles.map((profile) => ({ ...profile, redirects: [] })),
+    }),
+    // v6: profiles can add cookies to requests.
+    6: (state: AppState) => ({
+      ...state,
+      profiles: state.profiles.map((profile) => ({ ...profile, cookies: [] })),
     }),
   },
 });

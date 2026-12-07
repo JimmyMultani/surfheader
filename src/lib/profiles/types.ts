@@ -46,6 +46,17 @@ export interface RedirectRule {
   regex: boolean;
 }
 
+/**
+ * A cookie added to matching requests, after any cookies the browser already
+ * sends. It can't replace or remove a cookie the site set.
+ */
+export interface CookieRule {
+  id: string;
+  enabled: boolean;
+  name: string;
+  value: string;
+}
+
 export interface Profile {
   id: string;
   name: string;
@@ -57,6 +68,7 @@ export interface Profile {
   alwaysOn: boolean;
   requestHeaders: HeaderRule[];
   responseHeaders: HeaderRule[];
+  cookies: CookieRule[];
   urlFilters: UrlFilter[];
   redirects: RedirectRule[];
   /** Request types this profile applies to. Empty means every type. */

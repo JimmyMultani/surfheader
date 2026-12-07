@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { createHeaderRule, createProfile, createUrlFilter } from '../profiles/factories';
+import {
+  createCookieRule,
+  createHeaderRule,
+  createProfile,
+  createUrlFilter,
+} from '../profiles/factories';
 import type { AppState, Profile } from '../profiles/types';
 import { countActiveChanges, getBadge, getErrorBadge } from './badge';
 
@@ -22,6 +27,11 @@ describe('countActiveChanges', () => {
     expect(
       countActiveChanges(state({ requestHeaders: headers(2), responseHeaders: headers(1) })),
     ).toBe(3);
+  });
+
+  it('counts each valid cookie as a change', () => {
+    const cookies = [createCookieRule({ name: 'a' }), createCookieRule({ name: 'b c' })];
+    expect(countActiveChanges(state({ requestHeaders: [], cookies }))).toBe(1);
   });
 
   it('counts each header once even with several include filters', () => {

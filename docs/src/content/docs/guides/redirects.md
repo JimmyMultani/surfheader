@@ -2,7 +2,7 @@
 title: Redirects
 description: Send requests for one URL to another, such as pointing a production API at a local server.
 sidebar:
-  order: 3
+  order: 4
 ---
 
 A redirect sends requests for one URL somewhere else. For example, you can point a page's API calls at a server on your machine without changing the page. Open a profile's **Redirects** tab to set them up. The number next to the tab counts the redirects in use.

@@ -44,8 +44,8 @@ export default function ExportPanel({ profiles }: ExportPanelProps) {
   return (
     <div className="space-y-3">
       <p className="text-slate-600 dark:text-slate-300">
-        Exports all {count} {count === 1 ? 'profile' : 'profiles'} with their headers, redirects,
-        and filters, as JSON you can import into SurfHeader on another browser.
+        Exports all {count} {count === 1 ? 'profile' : 'profiles'} with their headers, cookies,
+        redirects, and filters, as JSON you can import into SurfHeader on another browser.
       </p>
       <div className="flex items-center gap-2">
         <button

@@ -402,4 +402,24 @@ describe('ProfileTabs: filters', () => {
     setup();
     expect(screen.queryByRole('button', { name: 'Presets' })).toBeNull();
   });
+
+  it('adds a cookie, flags problems, and counts valid ones', async () => {
+    const user = setup();
+    await user.click(screen.getByRole('tab', { name: /Cookies/ }));
+    expect(screen.getByText('No cookies in this profile yet.')).toBeTruthy();
+
+    await user.click(screen.getByRole('button', { name: '+ Add cookie' }));
+    expect(document.activeElement).toBe(screen.getByLabelText('Cookie name'));
+    await user.type(screen.getByLabelText('Cookie name'), 'session id');
+    expect(screen.getByLabelText('Cookie name').getAttribute('aria-invalid')).toBe('true');
+    expect(screen.getByRole('tab', { name: /Cookies/ }).textContent).not.toMatch(/\d/);
+
+    await user.clear(screen.getByLabelText('Cookie name'));
+    await user.type(screen.getByLabelText('Cookie name'), 'session');
+    await user.type(screen.getByLabelText('Cookie value'), 'abc');
+    expect(screen.getByRole('tab', { name: /Cookies/ }).textContent).toContain('1');
+
+    await user.click(screen.getByRole('button', { name: 'Remove cookie' }));
+    expect(screen.getByText('No cookies in this profile yet.')).toBeTruthy();
+  });
 });

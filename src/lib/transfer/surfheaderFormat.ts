@@ -1,5 +1,6 @@
 import {
   PROFILE_COLORS,
+  createCookieRule,
   createHeaderRule,
   createProfile,
   createRedirectRule,
@@ -81,6 +82,13 @@ function sanitizeProfile(raw: JsonRecord, index: number): Profile {
     alwaysOn: asBoolean(raw.alwaysOn, false),
     requestHeaders: asRecords(raw.requestHeaders).map(toRule),
     responseHeaders: asRecords(raw.responseHeaders).map(toRule),
+    cookies: asRecords(raw.cookies).map((c) =>
+      createCookieRule({
+        enabled: asBoolean(c.enabled, true),
+        name: asString(c.name),
+        value: asString(c.value),
+      }),
+    ),
     urlFilters: asRecords(raw.urlFilters)
       .filter((f) => f.type === 'include' || f.type === 'exclude')
       .map((f) =>

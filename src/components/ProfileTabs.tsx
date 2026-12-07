@@ -2,9 +2,11 @@ import { useState } from 'react';
 import type { OpenTabsState } from '@/hooks/useOpenTabs';
 import type { ProfileListKey, ProfilePatch } from '@/lib/profiles/operations';
 import type { Profile } from '@/lib/profiles/types';
+import { getActiveCookies } from '@/lib/rules/cookies';
 import { getActivePatterns } from '@/lib/rules/urlFilters';
 import { RESPONSE_HEADER_PRESETS, applyPreset, isPresetApplied } from '@/lib/rules/presets';
 import { getActiveRedirects } from '@/lib/rules/redirects';
+import CookieEditor from './CookieEditor';
 import HeaderEditor from './HeaderEditor';
 import HeaderPresetMenu from './HeaderPresetMenu';
 import RedirectEditor from './RedirectEditor';
@@ -23,6 +25,7 @@ export interface ProfileTabsProps {
 const TABS: { key: ProfileListKey; label: string }[] = [
   { key: 'requestHeaders', label: 'Request headers' },
   { key: 'responseHeaders', label: 'Response headers' },
+  { key: 'cookies', label: 'Cookies' },
   { key: 'redirects', label: 'Redirects' },
   { key: 'urlFilters', label: 'Filters' },
 ];
@@ -38,10 +41,11 @@ function activeCount(profile: Profile, key: ProfileListKey): number {
     );
   }
   if (key === 'redirects') return getActiveRedirects(profile.redirects).length;
+  if (key === 'cookies') return getActiveCookies(profile.cookies).length;
   return profile[key].filter((r) => r.enabled && r.name.trim() !== '').length;
 }
 
-/** Tabbed editor for a profile's headers, redirects, and filters. */
+/** Tabbed editor for a profile's headers, cookies, redirects, and filters. */
 export default function ProfileTabs({ profile, openTabs, onEditList, onChange }: ProfileTabsProps) {
   const [activeKey, setActiveKey] = useState<ProfileListKey>('requestHeaders');
 
@@ -107,6 +111,8 @@ export default function ProfileTabs({ profile, openTabs, onEditList, onChange }:
               onChange={(activeUntil) => onChange({ activeUntil })}
             />
           </div>
+        ) : activeKey === 'cookies' ? (
+          <CookieEditor cookies={profile.cookies} onEdit={(edit) => onEditList('cookies', edit)} />
         ) : activeKey === 'redirects' ? (
           <RedirectEditor
             redirects={profile.redirects}
