@@ -381,4 +381,25 @@ describe('ProfileTabs: filters', () => {
     await user.click(screen.getByRole('button', { name: 'Remove redirect' }));
     expect(screen.getByText('No redirects in this profile yet.')).toBeTruthy();
   });
+
+  it('adds response header presets once', async () => {
+    const user = setup();
+    await user.click(screen.getByRole('tab', { name: /Response headers/ }));
+    await user.click(screen.getByRole('button', { name: 'Presets' }));
+    const first = await screen.findByRole('menu');
+    await user.click(within(first).getByRole('menuitem', { name: /^Remove CSP/ }));
+    expect(names()).toEqual(['Content-Security-Policy', 'Content-Security-Policy-Report-Only']);
+    expect(screen.getByRole('tab', { name: /Response headers/ }).textContent).toContain('2');
+
+    await user.click(screen.getByRole('button', { name: 'Presets' }));
+    const menu = await screen.findByRole('menu');
+    const item = within(menu).getByRole('menuitem', { name: /^Remove CSP/ });
+    expect(item.getAttribute('aria-disabled')).toBe('true');
+    expect(item.textContent).toContain('Added');
+  });
+
+  it('only offers presets for response headers', () => {
+    setup();
+    expect(screen.queryByRole('button', { name: 'Presets' })).toBeNull();
+  });
 });

@@ -7,6 +7,7 @@ import {
 } from '../profiles/factories';
 import { isResourceType, type ResourceType } from '../profiles/resourceTypes';
 import type { HeaderRule, Profile, RedirectRule, UrlFilter } from '../profiles/types';
+import { CSP } from '../rules/presets';
 import { isSupportedRegex } from '../rules/urlFilters';
 import {
   asBoolean,
@@ -31,7 +32,6 @@ import type { ImportResult } from './types';
 const UNSUPPORTED_LISTS: Record<string, string> = {
   cookieHeaders: 'cookie modification',
   setCookieHeaders: 'Set-Cookie modification',
-  cspHeaders: 'CSP modification',
   tabGroupFilters: 'tab group filter',
   windowFilters: 'window filter',
 };
@@ -81,7 +81,10 @@ function convertProfile(raw: JsonRecord, index: number, warnings: string[]): Pro
     color: asHexColor(raw.backgroundColor, PROFILE_COLORS[index % PROFILE_COLORS.length]!),
     alwaysOn: asBoolean(raw.alwaysOn, false),
     requestHeaders: asRecords(raw.headers).map(toRule),
-    responseHeaders: asRecords(raw.respHeaders).map(toRule),
+    responseHeaders: [
+      ...asRecords(raw.respHeaders).map(toRule),
+      ...convertCsp(asRecords(raw.cspHeaders), note),
+    ],
     urlFilters: [
       ...convertIncludes(asRecords(raw.urlFilters), note),
       ...convertExcludes(asRecords(raw.excludeUrlFilters), note),
@@ -91,6 +94,29 @@ function convertProfile(raw: JsonRecord, index: number, warnings: string[]): Pro
     tabIds: convertTabFilters(asRecords(raw.tabFilters), note),
     activeUntil: convertTimeFilters(asRecords(raw.timeFilters)),
   });
+}
+
+/**
+ * Legacy CSP rows each change one directive (`name`) of the page's policy.
+ * Browsers can only replace the whole header, so the directives become one
+ * policy that replaces the page's own.
+ */
+function convertCsp(directives: JsonRecord[], note: (message: string) => void): HeaderRule[] {
+  const named = directives.filter((d) => asString(d.name).trim() !== '');
+  if (named.length === 0) return [];
+  const enabled = named.filter((d) => asBoolean(d.enabled, true));
+  const policy = (enabled.length > 0 ? enabled : named)
+    .map((d) => `${asString(d.name).trim()} ${asString(d.value).trim()}`.trim())
+    .join('; ');
+  note("CSP directives now replace the page's whole policy");
+  return [
+    createHeaderRule({
+      enabled: enabled.length > 0,
+      name: CSP,
+      value: policy,
+      comment: 'Imported CSP directives',
+    }),
+  ];
 }
 
 /**

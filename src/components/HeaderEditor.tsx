@@ -12,7 +12,7 @@ import {
   sortableKeyboardCoordinates,
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
-import { useCallback, useState } from 'react';
+import { useCallback, useState, type ReactNode } from 'react';
 import { createHeaderRule } from '@/lib/profiles/factories';
 import {
   addRow,
@@ -33,6 +33,8 @@ export interface HeaderEditorProps {
   rules: HeaderRule[];
   direction: HeaderDirection;
   onEdit: (edit: (rules: HeaderRule[]) => HeaderRule[]) => void;
+  /** Extra controls shown next to the add button. */
+  actions?: ReactNode;
 }
 
 interface DeletedRow {
@@ -41,7 +43,7 @@ interface DeletedRow {
 }
 
 /** Editable list of one profile's request or response headers. */
-export default function HeaderEditor({ rules, direction, onEdit }: HeaderEditorProps) {
+export default function HeaderEditor({ rules, direction, onEdit, actions }: HeaderEditorProps) {
   const [focusRuleId, setFocusRuleId] = useState<string | null>(null);
   const [deleted, setDeleted] = useState<DeletedRow | null>(null);
   const dismissUndo = useCallback(() => setDeleted(null), []);
@@ -109,13 +111,16 @@ export default function HeaderEditor({ rules, direction, onEdit }: HeaderEditorP
         </DndContext>
       )}
 
-      <button
-        type="button"
-        onClick={add}
-        className="mt-2 rounded-md px-2 py-1 text-xs font-medium text-sky-700 hover:bg-sky-100 focus-visible:outline-2 focus-visible:outline-sky-500 dark:text-sky-400 dark:hover:bg-sky-500/10"
-      >
-        + Add {direction} header
-      </button>
+      <div className="mt-2 flex flex-wrap gap-1">
+        <button
+          type="button"
+          onClick={add}
+          className="rounded-md px-2 py-1 text-xs font-medium text-sky-700 hover:bg-sky-100 focus-visible:outline-2 focus-visible:outline-sky-500 dark:text-sky-400 dark:hover:bg-sky-500/10"
+        >
+          + Add {direction} header
+        </button>
+        {actions}
+      </div>
 
       {deleted && (
         <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center">

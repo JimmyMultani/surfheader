@@ -133,9 +133,9 @@ describe('convertLegacyModHeader edge cases', () => {
   it('pluralizes skipped counts', () => {
     const { warnings } = convertLegacyModHeader({
       title: 'P',
-      cspHeaders: [{ name: 'a' }, { name: 'b' }],
+      cookieHeaders: [{ name: 'a' }, { name: 'b' }],
     });
-    expect(warnings).toEqual(['"P": skipped 2 CSP modifications (not supported yet)']);
+    expect(warnings).toEqual(['"P": skipped 2 cookie modifications (not supported yet)']);
   });
 
   it('notes filters saved in the oldest format', () => {
@@ -212,6 +212,38 @@ describe('convertLegacyModHeader edge cases', () => {
     expect(warnings).toEqual([
       '"P": skipped redirect "(?!x)": not a supported regular expression',
       '"P": redirects now also apply to requests other than page loads',
+    ]);
+  });
+
+  it('imports CSP directives as one policy that replaces the page policy', () => {
+    const { profiles, warnings } = convertLegacyModHeader({
+      title: 'P',
+      respHeaders: [{ name: 'X-A', value: '1' }],
+      cspHeaders: [
+        { enabled: true, name: 'script-src', value: "'self' 'unsafe-eval'" },
+        { enabled: false, name: 'img-src', value: '*' },
+        { enabled: true, name: 'upgrade-insecure-requests', value: '' },
+        { enabled: true, name: ' ', value: 'junk' },
+      ],
+    });
+    expect(profiles[0]!.responseHeaders).toMatchObject([
+      { name: 'X-A' },
+      {
+        enabled: true,
+        name: 'Content-Security-Policy',
+        value: "script-src 'self' 'unsafe-eval'; upgrade-insecure-requests",
+      },
+    ]);
+    expect(warnings).toEqual(['"P": CSP directives now replace the page\'s whole policy']);
+  });
+
+  it('keeps disabled CSP directives as a disabled policy', () => {
+    const { profiles } = convertLegacyModHeader({
+      title: 'P',
+      cspHeaders: [{ enabled: false, name: 'img-src', value: '*' }],
+    });
+    expect(profiles[0]!.responseHeaders).toMatchObject([
+      { enabled: false, name: 'Content-Security-Policy', value: 'img-src *' },
     ]);
   });
 });
