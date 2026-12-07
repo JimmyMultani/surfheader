@@ -1,11 +1,11 @@
 ---
 title: Profiles
-description: Group header changes into profiles, switch between them, and pause SurfHeader.
+description: Group header changes and redirects into profiles, switch between them, and pause SurfHeader.
 sidebar:
   order: 1
 ---
 
-A profile is a named set of header changes and filters. You might keep one profile for a staging API key, another for testing CORS, and switch between them from the toolbar.
+A profile is a named set of header changes, redirects, and filters. You might keep one profile for a staging API key, another for testing CORS, and switch between them from the toolbar.
 
 ## Open SurfHeader
 
@@ -29,7 +29,7 @@ Each profile has:
 
 The **selected** profile always applies. To keep another profile applying while you work in a different one, turn on its **Always on** switch. Always-on profiles are marked **Always on** in the sidebar.
 
-When the selected profile and an always-on profile change the same header, the selected profile wins.
+When the selected profile and an always-on profile change the same header or redirect the same URL, the selected profile wins.
 
 A profile's filters can still stop it from applying, for example to limit it to certain URLs or tabs, or to turn it off after a set time. See [Filters](/surfheader/guides/filters/).
 
@@ -39,7 +39,7 @@ Choose the **×** icon next to the **Always on** switch, then confirm with **Del
 
 ## Pause everything
 
-To stop all header changes without changing your profiles, do any of the following:
+To stop all header changes and redirects without changing your profiles, do any of the following:
 
 - Choose the **Active** button at the top of SurfHeader so it switches to **Paused**.
 - Press <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd> (<kbd>Option</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd> on macOS).
@@ -49,13 +49,13 @@ Do the same again to resume.
 
 ## Read the toolbar badge
 
-| Badge        | Meaning                                                                                                                                   |
-| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| A number     | How many header changes are active across all applying profiles, in the selected profile's color. Hover the icon to see the profile name. |
-| Blank        | SurfHeader is running, but no header changes are active.                                                                                  |
-| **off**      | SurfHeader is paused.                                                                                                                     |
-| Orange **!** | SurfHeader needs site access. See [Grant site access](/surfheader/getting-started/install/#grant-site-access).                            |
-| Red **!**    | Header changes couldn't be applied. Hover the icon for the error.                                                                         |
+| Badge        | Meaning                                                                                                                                                 |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A number     | How many header changes and redirects are active across all applying profiles, in the selected profile's color. Hover the icon to see the profile name. |
+| Blank        | SurfHeader is running, but no header changes or redirects are active.                                                                                   |
+| **off**      | SurfHeader is paused.                                                                                                                                   |
+| Orange **!** | SurfHeader needs site access. See [Grant site access](/surfheader/getting-started/install/#grant-site-access).                                          |
+| Red **!**    | Header changes couldn't be applied. Hover the icon for the error.                                                                                       |
 
 ## Change keyboard shortcuts
 
