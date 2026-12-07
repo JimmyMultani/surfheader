@@ -13,6 +13,8 @@ Click the SurfHeader icon in the toolbar, or press <kbd>Ctrl</kbd>+<kbd>Shift</k
 
 For more room, choose the **Open in tab** icon at the bottom of the sidebar to open the same view in a full browser tab.
 
+To switch between light and dark, choose the **Settings** icon at the bottom of the sidebar and pick **System**, **Light**, or **Dark** under **Appearance**. **System** follows your operating system.
+
 ## Create and select profiles
 
 Choose **+ New profile** at the bottom of the sidebar. New profiles are numbered (**Profile 2**, **Profile 3**, and so on) and get the next accent color. Select a profile in the sidebar to edit it and make it the active profile.
