@@ -30,6 +30,20 @@ By default a row replaces any existing value. To add to the existing value inste
 
 Response headers can always be appended to. Browsers only allow appending to some request headers, such as `Accept`, `Cookie`, `User-Agent`, and `X-Forwarded-For`. For other request headers the row replaces the value and shows **Replaces: can't append to this header**.
 
+## Presets for response headers
+
+The **Response headers** tab has a **Presets** menu next to **+ Add response header**. A preset adds ready-made rows, labelled with the preset's name in their comment. After that they're ordinary rows you can edit, turn off, or delete.
+
+- **Remove CSP** removes `Content-Security-Policy` and `Content-Security-Policy-Report-Only`, so the page can load and run scripts, styles, and other resources from anywhere.
+- **Replace CSP** adds a `Content-Security-Policy` row that allows everything. Edit its value to write your own policy.
+- **Allow framing** removes `X-Frame-Options` and `Content-Security-Policy`, so other sites can show the page in a frame.
+
+Rows that are already in the list aren't added again. Once all of a preset's rows are in the list and turned on, the menu marks it **Added**.
+
+Browsers only let extensions set or remove a whole header, so presets can't change one directive, such as `script-src`, while keeping the rest of the page's policy. **Replace CSP** swaps in your policy for the page's entire policy.
+
+Profiles imported from ModHeader with CSP changes get one `Content-Security-Policy` row that combines their directives. It replaces the page's whole policy instead of editing single directives, so check that it still does what you need.
+
 ## Organize rows
 
 Open a row's **⋯** menu to:
