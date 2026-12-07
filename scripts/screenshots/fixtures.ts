@@ -19,7 +19,7 @@ export function createDemoState(): AppState {
       createHeaderRule({ name: 'Cookie', value: '', enabled: false }),
     ],
     responseHeaders: [
-      createHeaderRule({ name: 'Cache-Control', value: 'no-store' }),
+      createHeaderRule({ name: 'Access-Control-Allow-Origin', value: '*' }),
       createHeaderRule({ name: 'X-Frame-Options', value: '', comment: 'Allow framing' }),
     ],
     redirects: [

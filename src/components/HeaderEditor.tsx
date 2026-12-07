@@ -12,7 +12,7 @@ import {
   sortableKeyboardCoordinates,
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
-import { useCallback, useState, type ReactNode } from 'react';
+import { useCallback, useState, type CSSProperties, type ReactNode } from 'react';
 import { createHeaderRule } from '@/lib/profiles/factories';
 import {
   addRow,
@@ -40,6 +40,21 @@ export interface HeaderEditorProps {
 interface DeletedRow {
   rule: HeaderRule;
   index: number;
+}
+
+/** Name column width for an empty or short list, in characters. */
+const NAME_MIN_CHARS = 18;
+
+/**
+ * One name column width for the whole list, fitting its longest name, so long names like
+ * Access-Control-Allow-Origin stay readable and the value column still lines up. Names are
+ * monospace, so `ch` tracks the text; one spare character absorbs rounding, plus padding and
+ * border. In a narrow popup the column shrinks before values drop below their minimum width.
+ */
+function nameColumnStyle(rules: HeaderRule[]): CSSProperties {
+  const chars = Math.max(NAME_MIN_CHARS, ...rules.map((r) => r.name.length + 1));
+  // A custom property, since the width depends on the data and can't be a static class.
+  return { '--header-name-width': `calc(${chars}ch + 1rem + 2px)` } as CSSProperties;
 }
 
 /** Editable list of one profile's request or response headers. */
@@ -90,7 +105,7 @@ export default function HeaderEditor({ rules, direction, onEdit, actions }: Head
       ) : (
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={drop}>
           <SortableContext items={rules.map((r) => r.id)} strategy={verticalListSortingStrategy}>
-            <ul className="space-y-1.5">
+            <ul className="space-y-1.5" style={nameColumnStyle(rules)}>
               {rules.map((rule, index) => (
                 <HeaderRow
                   key={rule.id}
