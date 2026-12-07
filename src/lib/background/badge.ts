@@ -1,6 +1,7 @@
 import type { AppState } from '../profiles/types';
 import { getActiveProfiles } from '../rules/compile';
 import { compileHeaders } from '../rules/headers';
+import { getActiveRedirects } from '../rules/redirects';
 
 export interface Badge {
   text: string;
@@ -13,22 +14,23 @@ const ERROR_COLOR = '#dc2626';
 const ACCESS_COLOR = '#d97706';
 
 /**
- * Header changes across active profiles. Counted per profile rather than per
- * rule, since a profile with several include filters compiles to several rules
- * carrying the same headers.
+ * Header changes and redirects across active profiles. Counted per profile
+ * rather than per rule, since a profile with several include filters compiles
+ * to several rules carrying the same headers.
  */
 export function countActiveChanges(state: AppState, now: number = Date.now()): number {
   return getActiveProfiles(state, now).reduce(
     (total, profile) =>
       total +
       compileHeaders(profile.requestHeaders, 'request').length +
-      compileHeaders(profile.responseHeaders, 'response').length,
+      compileHeaders(profile.responseHeaders, 'response').length +
+      getActiveRedirects(profile.redirects).length,
     0,
   );
 }
 
 /**
- * Badge showing how many header changes are active, in the selected profile's color. Without
+ * Badge showing how many changes are active, in the selected profile's color. Without
  * site access nothing applies, so that takes priority (unless paused, which is deliberate).
  */
 export function getBadge(state: AppState, hostAccess = true): Badge {
@@ -45,7 +47,7 @@ export function getBadge(state: AppState, hostAccess = true): Badge {
 
   const count = countActiveChanges(state);
   const selected = state.profiles.find((p) => p.id === state.selectedProfileId);
-  const noun = count === 1 ? 'header change' : 'header changes';
+  const noun = count === 1 ? 'change' : 'changes';
 
   return {
     text: count > 0 ? String(count) : '',

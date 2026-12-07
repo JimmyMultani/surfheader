@@ -25,6 +25,7 @@ export interface DnrRule {
         requestHeaders?: ModifyHeaderInfo[];
         responseHeaders?: ModifyHeaderInfo[];
       }
+    | { type: 'redirect'; redirect: { regexSubstitution: string } }
     | { type: 'allow' };
   condition: {
     resourceTypes: ResourceType[];

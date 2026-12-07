@@ -2,10 +2,11 @@ import {
   PROFILE_COLORS,
   createHeaderRule,
   createProfile,
+  createRedirectRule,
   createUrlFilter,
 } from '../profiles/factories';
 import { isResourceType, type ResourceType } from '../profiles/resourceTypes';
-import type { HeaderRule, Profile, UrlFilter } from '../profiles/types';
+import type { HeaderRule, Profile, RedirectRule, UrlFilter } from '../profiles/types';
 import { isSupportedRegex } from '../rules/urlFilters';
 import {
   asBoolean,
@@ -31,7 +32,6 @@ const UNSUPPORTED_LISTS: Record<string, string> = {
   cookieHeaders: 'cookie modification',
   setCookieHeaders: 'Set-Cookie modification',
   cspHeaders: 'CSP modification',
-  urlReplacements: 'URL redirect',
   tabGroupFilters: 'tab group filter',
   windowFilters: 'window filter',
 };
@@ -86,10 +86,41 @@ function convertProfile(raw: JsonRecord, index: number, warnings: string[]): Pro
       ...convertIncludes(asRecords(raw.urlFilters), note),
       ...convertExcludes(asRecords(raw.excludeUrlFilters), note),
     ],
+    redirects: convertRedirects(asRecords(raw.urlReplacements), note),
     resourceTypes: convertResourceTypes(asRecords(raw.resourceFilters), note),
     tabIds: convertTabFilters(asRecords(raw.tabFilters), note),
     activeUntil: convertTimeFilters(asRecords(raw.timeFilters)),
   });
+}
+
+/**
+ * Legacy URL replacements are a regex (`name`) and a replacement (`value`)
+ * with `$1`-style groups, which map onto regex-mode redirects.
+ */
+function convertRedirects(
+  replacements: JsonRecord[],
+  note: (message: string) => void,
+): RedirectRule[] {
+  const redirects: RedirectRule[] = [];
+  for (const replacement of replacements) {
+    const from = asString(replacement.name).trim();
+    if (!isSupportedRegex(from)) {
+      note(`skipped redirect ${JSON.stringify(from)}: not a supported regular expression`);
+      continue;
+    }
+    redirects.push(
+      createRedirectRule({
+        enabled: asBoolean(replacement.enabled, true),
+        from,
+        to: asString(replacement.value),
+        regex: true,
+      }),
+    );
+  }
+  if (redirects.length > 0) {
+    note('redirects now also apply to requests other than page loads');
+  }
+  return redirects;
 }
 
 /** Legacy auto-off timers; with several, the profile turns off at the earliest. */

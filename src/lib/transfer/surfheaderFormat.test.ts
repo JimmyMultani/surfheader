@@ -79,6 +79,20 @@ describe('parseSurfHeaderExport', () => {
     expect(result.profiles.map((p) => p.activeUntil)).toEqual([1_800_000_000_000, null, null]);
   });
 
+  it('imports redirects, repairing malformed fields', () => {
+    const result = parseSurfHeaderExport({
+      format: 'surfheader',
+      version: 1,
+      profiles: [
+        { redirects: [{ from: 'https://a.test', to: 'http://b.test', regex: 'yes' }, 'junk'] },
+      ],
+    });
+    if ('error' in result) throw new Error(result.error);
+    expect(result.profiles[0]!.redirects).toMatchObject([
+      { enabled: true, from: 'https://a.test', to: 'http://b.test', regex: false },
+    ]);
+  });
+
   it('rejects newer or missing versions', () => {
     expect(
       parseSurfHeaderExport({ format: 'surfheader', version: 2, profiles: [] }),

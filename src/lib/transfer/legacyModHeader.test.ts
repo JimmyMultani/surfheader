@@ -133,9 +133,9 @@ describe('convertLegacyModHeader edge cases', () => {
   it('pluralizes skipped counts', () => {
     const { warnings } = convertLegacyModHeader({
       title: 'P',
-      urlReplacements: [{ from: 'a' }, { from: 'b' }],
+      cspHeaders: [{ name: 'a' }, { name: 'b' }],
     });
-    expect(warnings).toEqual(['"P": skipped 2 URL redirects (not supported yet)']);
+    expect(warnings).toEqual(['"P": skipped 2 CSP modifications (not supported yet)']);
   });
 
   it('notes filters saved in the oldest format', () => {
@@ -194,5 +194,24 @@ describe('convertLegacyModHeader edge cases', () => {
     expect(profiles[0]!.activeUntil).toBe(1_500);
     expect(warnings).toEqual([]);
     expect(convertLegacyModHeader({ title: 'Q' }).profiles[0]!.activeUntil).toBeNull();
+  });
+
+  it('imports URL replacements as regex redirects', () => {
+    const { profiles, warnings } = convertLegacyModHeader({
+      title: 'P',
+      urlReplacements: [
+        { enabled: true, name: '^https://prod\\.test/(.*)', value: 'http://localhost/$1' },
+        { enabled: false, name: 'a', value: 'b' },
+        { enabled: true, name: '(?!x)', value: 'c' },
+      ],
+    });
+    expect(profiles[0]!.redirects).toMatchObject([
+      { enabled: true, from: '^https://prod\\.test/(.*)', to: 'http://localhost/$1', regex: true },
+      { enabled: false, from: 'a', to: 'b', regex: true },
+    ]);
+    expect(warnings).toEqual([
+      '"P": skipped redirect "(?!x)": not a supported regular expression',
+      '"P": redirects now also apply to requests other than page loads',
+    ]);
   });
 });

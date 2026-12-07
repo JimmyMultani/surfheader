@@ -1,6 +1,7 @@
 import type { AppState, Profile } from '../profiles/types';
 import { RESOURCE_TYPES } from '../profiles/resourceTypes';
 import { compileHeaders } from './headers';
+import { getActiveRedirects } from './redirects';
 import type { DnrRule, ResourceType } from './types';
 import { getActivePatterns } from './urlFilters';
 
@@ -53,14 +54,15 @@ export function getActiveProfiles(state: AppState, now: number = Date.now()): Pr
 /**
  * Compiles app state into `declarativeNetRequest` session rules.
  *
- * Each active profile with applicable headers gets a priority band of two
- * levels, higher for higher-precedence profiles (so the selected profile wins
- * header conflicts):
- *
- * Every rule is limited to the profile's resource types and tabs (all by default).
+ * Each active profile with applicable headers or redirects gets a priority
+ * band of two levels, higher for higher-precedence profiles (so the selected
+ * profile wins conflicts). Every rule is limited to the profile's resource
+ * types and tabs (all by default).
  *
  * - `modifyHeaders` rules at the lower level: one matching every URL, or one
  *   per include pattern.
+ * - `redirect` rules at the lower level, one per redirect. Each matches its own
+ *   "from" pattern, so include patterns don't apply to them.
  * - `allow` rules at the upper level, one per exclude regex. The browser skips
  *   every rule below a matching `allow`, so an excluded URL skips this profile
  *   and all lower-priority ones.
@@ -72,7 +74,9 @@ export function compileRules(state: AppState, now: number = Date.now()): DnrRule
   getActiveProfiles(state, now).forEach((profile, index) => {
     const requestHeaders = compileHeaders(profile.requestHeaders, 'request');
     const responseHeaders = compileHeaders(profile.responseHeaders, 'response');
-    if (requestHeaders.length === 0 && responseHeaders.length === 0) return;
+    const hasHeaders = requestHeaders.length > 0 || responseHeaders.length > 0;
+    const redirects = getActiveRedirects(profile.redirects);
+    if (!hasHeaders && redirects.length === 0) return;
 
     const modifyPriority = index * 2 + 1;
     const action = {
@@ -85,15 +89,21 @@ export function compileRules(state: AppState, now: number = Date.now()): DnrRule
       resourceTypes: profileResourceTypes(profile),
       ...(profile.tabIds !== null && { tabIds: profile.tabIds }),
     };
-    const includes = getActivePatterns(profile.urlFilters, 'include');
-    if (includes.length === 0) {
-      push({ priority: modifyPriority, action, condition: scope });
+    if (hasHeaders) {
+      const includes = getActivePatterns(profile.urlFilters, 'include');
+      if (includes.length === 0) {
+        push({ priority: modifyPriority, action, condition: scope });
+      }
+      for (const urlFilter of includes) {
+        push({ priority: modifyPriority, action, condition: { ...scope, urlFilter } });
+      }
     }
-    for (const urlFilter of includes) {
+
+    for (const { regexFilter, regexSubstitution } of redirects) {
       push({
         priority: modifyPriority,
-        action,
-        condition: { ...scope, urlFilter },
+        action: { type: 'redirect', redirect: { regexSubstitution } },
+        condition: { ...scope, regexFilter },
       });
     }
 

@@ -55,13 +55,13 @@ describe('getBadge', () => {
     expect(getBadge(s)).toEqual({
       text: '3',
       color: s.profiles[0]!.color,
-      title: 'SurfHeader: Staging (3 header changes active)',
+      title: 'SurfHeader: Staging (3 changes active)',
     });
   });
 
   it('uses the singular for one change', () => {
     expect(getBadge(state({ requestHeaders: headers(1) })).title).toBe(
-      'SurfHeader: Staging (1 header change active)',
+      'SurfHeader: Staging (1 change active)',
     );
   });
 
