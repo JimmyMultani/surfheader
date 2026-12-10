@@ -30,6 +30,8 @@ export default defineConfig({
           label: 'Guides',
           items: [{ autogenerate: { directory: 'guides' } }],
         },
+        // The Chrome Web Store listing links to this page; keep its URL stable.
+        { label: 'Privacy policy', link: '/privacy/' },
       ],
     }),
   ],
