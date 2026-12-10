@@ -14,6 +14,12 @@ export default tseslint.config(
     },
   },
   {
+    // Playwright fixtures call `use()`, which isn't a React hook.
+    files: ['e2e/**', 'playwright.config.ts'],
+    languageOptions: { globals: globals.node },
+    rules: { 'react-hooks/rules-of-hooks': 'off' },
+  },
+  {
     files: ['scripts/**'],
     languageOptions: {
       globals: globals.node,

@@ -17,6 +17,7 @@ Requires Node 26 (see `.nvmrc`) and pnpm. Before opening a PR, run what CI runs:
 ```sh
 pnpm install
 pnpm compile && pnpm lint && pnpm format:check && pnpm test && pnpm lint:firefox
+pnpm test:chrome   # Chrome smoke test; first time: pnpm exec playwright install chromium
 ```
 
 For docs changes:

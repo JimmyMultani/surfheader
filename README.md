@@ -37,6 +37,7 @@ pnpm dev:firefox    # Firefox, with hot reload
 pnpm build          # Production build for Chrome
 pnpm build:firefox  # Production build for Firefox
 pnpm test           # Unit tests
+pnpm test:chrome    # Chrome smoke test (needs `pnpm exec playwright install chromium` once)
 pnpm lint           # ESLint
 pnpm lint:firefox   # Mozilla's add-on linter on the Firefox build
 pnpm compile        # Type-check
