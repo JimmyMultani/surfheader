@@ -6,3 +6,5 @@ CHANGELOG.md
 docs/dist
 docs/.astro
 docs/pnpm-lock.yaml
+test-results
+playwright-report

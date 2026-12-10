@@ -21,6 +21,7 @@
     "icons": "scripts/icons.sh",
     "compile": "tsc --noEmit",
     "test": "vitest run",
+    "test:chrome": "wxt build && playwright test",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -39,6 +40,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.2",
     "@tailwindcss/vite": "^4.3.5",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.14",
