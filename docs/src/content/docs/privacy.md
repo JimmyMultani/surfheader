@@ -1,0 +1,38 @@
+---
+title: Privacy policy
+description: SurfHeader collects no data. Everything you set up stays in your browser.
+---
+
+_Last updated: December 10, 2026_
+
+SurfHeader does not collect, store, or share any personal data. It has no accounts, no sync, no analytics or telemetry, and no ads.
+
+## What stays on your device
+
+Your profiles (headers, cookies, redirects, and filters) and your settings, such as the theme, are saved in your browser's local extension storage. They never leave your device unless you export them yourself. Uninstalling SurfHeader deletes them.
+
+## Network requests
+
+SurfHeader makes no network requests of its own and loads no remote code. It changes the requests your browser was already making, using the browser's `declarativeNetRequest` API. The browser applies those rules itself, so SurfHeader never sees the contents of your requests, responses, or pages.
+
+The browser does check for SurfHeader updates on its own:
+
+- **Firefox** fetches the latest release's update file from GitHub.
+- **Chrome** checks the Chrome Web Store, if you installed SurfHeader from there.
+
+Those checks are made by the browser, not by SurfHeader, and are covered by the browser's and GitHub's or Google's privacy policies.
+
+## How permissions are used
+
+- **Access to all websites:** lets your rules apply to whichever sites you choose. SurfHeader doesn't read page content.
+- **Open tabs:** when you limit a profile to certain tabs, SurfHeader lists your open tabs' titles and addresses so you can pick them. It only uses them on screen and doesn't save them. It keeps only the chosen tabs' numeric IDs, and only until those tabs close.
+- **Storage:** saves your profiles and settings locally.
+- **Alarms and context menus:** turn profiles off when a time limit runs out, and add the **Pause header changes** menu item.
+
+## Import and export
+
+Exports go to your clipboard or a file you download, and nowhere else. Imports read only the text you paste.
+
+## Changes and contact
+
+If this policy changes, this page will be updated and the date above changed. The source code is public at [github.com/surfheader/surfheader](https://github.com/surfheader/surfheader). Ask questions or report problems in the [issue tracker](https://github.com/surfheader/surfheader/issues).
