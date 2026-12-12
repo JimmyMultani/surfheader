@@ -3,7 +3,10 @@ title: Install
 description: Install SurfHeader in Firefox or Chrome.
 ---
 
-SurfHeader isn't listed in the Firefox or Chrome stores. Builds are attached to each [GitHub release](https://github.com/surfheader/surfheader/releases/latest).
+- **Chrome:** [install SurfHeader from the Chrome Web Store](https://chromewebstore.google.com/detail/surfheader/aholpkmlpnnmkikdgjoceckjiekidofn).
+- **Firefox:** download the signed build from the latest [GitHub release](https://github.com/surfheader/surfheader/releases/latest).
+
+Both update automatically. SurfHeader isn't listed in either store's search results, so use these links to find it.
 
 ## Firefox
 
@@ -16,11 +19,20 @@ SurfHeader needs Firefox 140 or later (142 or later on Android).
 
 ## Chrome
 
-1. Download `surfheader-<version>-chrome.zip` from the latest release and unzip it.
+1. Open [SurfHeader in the Chrome Web Store](https://chromewebstore.google.com/detail/surfheader/aholpkmlpnnmkikdgjoceckjiekidofn).
+2. Choose **Add to Chrome**, then **Add extension**.
+
+Chrome keeps it up to date. New versions reach the store a few days after each release, once Google has reviewed them.
+
+### Install a build by hand
+
+To try a version before it reaches the store, or a test build from a pull request, load it unpacked instead. Remove the store version first so the two don't both change headers.
+
+1. Download `surfheader-<version>-chrome.zip` from a [GitHub release](https://github.com/surfheader/surfheader/releases) and unzip it.
 2. Open `chrome://extensions` and turn on **Developer mode**.
 3. Choose **Load unpacked** and select the unzipped folder.
 
-Chrome doesn't update unpacked extensions, so repeat these steps to upgrade.
+Chrome doesn't update unpacked extensions, and they keep their profiles separate from the store version's.
 
 ## Grant site access
 
