@@ -24,7 +24,7 @@ See the [docs](https://surfheader.github.io/surfheader/) for install steps and g
 
 **Firefox:** download `surfheader-<version>.xpi` from the [latest release](https://github.com/surfheader/surfheader/releases/latest) and open it in Firefox. Builds are signed by Mozilla as an unlisted add-on (there's no public store page), and Firefox updates them automatically from the `updates.json` attached to the latest release. That update check is made by Firefox itself, not by the extension.
 
-**Chrome:** download `surfheader-<version>-chrome.zip` from the latest release, unzip it, open `chrome://extensions`, enable **Developer mode**, and choose **Load unpacked**.
+**Chrome:** install it from the [Chrome Web Store](https://chromewebstore.google.com/detail/surfheader/aholpkmlpnnmkikdgjoceckjiekidofn). It's an unlisted item, so it won't show up in the store's search; use this link. Chrome updates it automatically. To try a build before it reaches the store, download `surfheader-<version>-chrome.zip` from a release, unzip it, open `chrome://extensions`, enable **Developer mode**, and choose **Load unpacked**.
 
 ## Development
 
